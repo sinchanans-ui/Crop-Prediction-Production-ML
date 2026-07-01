@@ -1,0 +1,40 @@
+/* static/css/karnataka.css */
+.karnataka-progress-bar-success {
+    background-color: #28a745 !important;
+}
+
+.karnataka-progress-bar-info {
+    background-color: #17a2b8 !important;
+}
+
+.karnataka-progress-bar-warning {
+    background-color: #ffc107 !important;
+}
+
+.karnataka-progress-bar-danger {
+    background-color: #dc3545 !important;
+}
+
+.karnataka-badge-success {
+    background-color: #28a745 !important;
+}
+
+.karnataka-badge-info {
+    background-color: #17a2b8 !important;
+}
+
+.karnataka-badge-warning {
+    background-color: #ffc107 !important;
+}
+
+.karnataka-badge-secondary {
+    background-color: #6c757d !important;
+}
+
+.karnataka-border-primary {
+    border-color: #007bff !important;
+}
+
+.karnataka-text-primary {
+    color: #007bff !important;
+}

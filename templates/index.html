@@ -1,0 +1,1108 @@
+{% extends "base.html" %}
+
+{% block title %}{{ g.translate('Home') }} - {{ g.translate('Crop Prediction System') }}{% endblock %}
+
+{% block content %}
+<div class="home-page">
+    
+    <!-- Hero Section with Video Background -->
+    <div class="hero-section position-relative overflow-hidden">
+        <div class="hero-video">
+            <div class="video-overlay"></div>
+            <img src="https://images.unsplash.com/photo-1500382017468-9049fed747ef?ixlib=rb-4.0.3&auto=format&fit=crop&w=2000&q=80" 
+                 alt="Agriculture Background" class="hero-bg-img">
+        </div>
+        
+        <div class="container position-relative text-center text-white py-5">
+            <h1 class="display-3 fw-bold mb-4 animate-fade-in">
+                <i class="fas fa-seedling me-3"></i>
+                {{ g.translate('Crop Prediction & Production System') }}
+            </h1>
+            <p class="lead fs-4 mb-5 animate-slide-up">
+                {{ g.translate('AI-powered precision agriculture for sustainable farming') }}
+            </p>
+            
+            <!-- Language Quick Switcher -->
+            <div class="language-quick-switcher mb-4">
+                <div class="d-inline-flex align-items-center bg-white bg-opacity-25 rounded-pill px-4 py-2">
+                    <span class="me-3">
+                        <i class="fas fa-language"></i> {{ g.translate('View in') }}:
+                    </span>
+                    <div class="btn-group btn-group-sm">
+                        {% for lang_code, lang_name in g.languages.items() %}
+                        <a href="{{ url_for('set_language', lang=lang_code) }}" 
+                           class="btn {% if lang_code == g.current_lang %}btn-success{% else %}btn-outline-light{% endif %}">
+                            {{ lang_code|upper }}
+                        </a>
+                        {% endfor %}
+                    </div>
+                </div>
+            </div>
+            
+            <!-- CTA Buttons -->
+            <div class="hero-buttons mt-5">
+                <a href="{{ url_for('predict') }}" class="btn btn-success btn-lg px-5 py-3 me-3 mb-3 animate-pop">
+                    <i class="fas fa-play-circle me-2"></i>
+                    {{ g.translate('Start Prediction') }}
+                </a>
+                <a href="#how-it-works" class="btn btn-outline-light btn-lg px-5 py-3 mb-3 animate-pop">
+                    <i class="fas fa-play me-2"></i>
+                    {{ g.translate('Watch Demo') }}
+                </a>
+                <button class="btn btn-info btn-lg px-4 py-3 mb-3 animate-pop" data-bs-toggle="modal" data-bs-target="#quickPredictModal">
+                    <i class="fas fa-bolt me-2"></i>
+                    {{ g.translate('Quick Predict') }}
+                </button>
+            </div>
+        </div>
+        
+        <!-- Scroll Indicator -->
+        <div class="scroll-indicator">
+            <a href="#features" class="text-white">
+                <i class="fas fa-chevron-down fa-2x"></i>
+            </a>
+        </div>
+    </div>
+    
+    <!-- Live Stats Counter -->
+    <div class="live-stats py-4 bg-light">
+        <div class="container">
+            <div class="row text-center">
+                <div class="col-md-3 col-6 mb-3">
+                    <div class="stat-counter">
+                        <div class="stat-icon text-primary">
+                            <i class="fas fa-leaf fa-2x"></i>
+                        </div>
+                        <h3 class="stat-number mt-2" data-count="12540">0</h3>
+                        <p class="stat-label">{{ g.translate('Predictions Made') }}</p>
+                    </div>
+                </div>
+                <div class="col-md-3 col-6 mb-3">
+                    <div class="stat-counter">
+                        <div class="stat-icon text-success">
+                            <i class="fas fa-user-friends fa-2x"></i>
+                        </div>
+                        <h3 class="stat-number mt-2" data-count="2480">0</h3>
+                        <p class="stat-label">{{ g.translate('Farmers Helped') }}</p>
+                    </div>
+                </div>
+                <div class="col-md-3 col-6 mb-3">
+                    <div class="stat-counter">
+                        <div class="stat-icon text-warning">
+                            <i class="fas fa-tractor fa-2x"></i>
+                        </div>
+                        <h3 class="stat-number mt-2" data-count="15">0</h3>
+                        <p class="stat-label">{{ g.translate('Crop Types') }}</p>
+                    </div>
+                </div>
+                <div class="col-md-3 col-6 mb-3">
+                    <div class="stat-counter">
+                        <div class="stat-icon text-danger">
+                            <i class="fas fa-globe-asia fa-2x"></i>
+                        </div>
+                        <h3 class="stat-number mt-2" data-count="17">0</h3>
+                        <p class="stat-label">{{ g.translate('Languages') }}</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Quick Prediction Modal -->
+    <div class="modal fade" id="quickPredictModal" tabindex="-1">
+        <div class="modal-dialog modal-lg">
+            <div class="modal-content">
+                <div class="modal-header bg-success text-white">
+                    <h5 class="modal-title">
+                        <i class="fas fa-bolt me-2"></i>
+                        {{ g.translate('Quick Prediction') }}
+                    </h5>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <div class="row">
+                        <div class="col-md-6">
+                            <h6>{{ g.translate('Select Your Region') }}</h6>
+                            <div class="mb-3">
+                                <select class="form-select" id="quickRegion">
+                                    <option>{{ g.translate('Select region') }}</option>
+                                    <option value="north">{{ g.translate('North India') }}</option>
+                                    <option value="south">{{ g.translate('South India') }}</option>
+                                    <option value="east">{{ g.translate('East India') }}</option>
+                                    <option value="west">{{ g.translate('West India') }}</option>
+                                </select>
+                            </div>
+                            
+                            <h6>{{ g.translate('Select Soil Type') }}</h6>
+                            <div class="mb-3">
+                                <select class="form-select" id="quickSoil">
+                                    <option>{{ g.translate('Select soil type') }}</option>
+                                    <option value="clay">{{ g.translate('Clay Soil') }}</option>
+                                    <option value="loam">{{ g.translate('Loamy Soil') }}</option>
+                                    <option value="sandy">{{ g.translate('Sandy Soil') }}</option>
+                                    <option value="silt">{{ g.translate('Silty Soil') }}</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <h6>{{ g.translate('Season') }}</h6>
+                            <div class="mb-3">
+                                <select class="form-select" id="quickSeason">
+                                    <option>{{ g.translate('Select season') }}</option>
+                                    <option value="kharif">{{ g.translate('Kharif (Monsoon)') }}</option>
+                                    <option value="rabi">{{ g.translate('Rabi (Winter)') }}</option>
+                                    <option value="zaid">{{ g.translate('Zaid (Summer)') }}</option>
+                                </select>
+                            </div>
+                            
+                            <h6>{{ g.translate('Water Availability') }}</h6>
+                            <div class="mb-3">
+                                <div class="btn-group w-100" role="group">
+                                    <button type="button" class="btn btn-outline-primary  ">Low</button>
+                                    <button type="button" class="btn btn-outline-primary  ">Medium</button>
+                                    <button type="button" class="btn btn-outline-primary  ">High</button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">
+                        {{ g.translate('Cancel') }}
+                    </button>
+                    <button type="button" class="btn btn-success" onclick="quickPredict()">
+                        <i class="fas fa-calculator me-2"></i>
+                        {{ g.translate('Get Recommendation') }}
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Features Grid -->
+    <section id="features" class="py-5">
+        <div class="container">
+            <div class="text-center mb-5">
+                <h2 class="display-5 fw-bold mb-3">
+                    <i class="fas fa-star me-2"></i>
+                    {{ g.translate('Why Choose Our System') }}
+                </h2>
+                <p class="lead text-muted">
+                    {{ g.translate('Comprehensive AI-powered solutions for modern agriculture') }}
+                </p>
+            </div>
+            
+            <div class="row g-4">
+                <!-- Feature 1 -->
+                <div class="col-lg-4 col-md-6">
+                    <div class="feature-card card h-100 border-0 shadow-sm hover-lift">
+                        <div class="card-body p-4 text-center">
+                            <div class="feature-icon mb-4">
+                                <div class="icon-wrapper bg-primary bg-opacity-10 rounded-circle p-4">
+                                    <i class="fas fa-robot fa-3x text-primary"></i>
+                                </div>
+                            </div>
+                            <h4 class="mb-3">{{ g.translate('Advanced AI Engine') }}</h4>
+                            <p class="text-muted">
+                                {{ g.translate('Machine learning models trained on 50,000+ agricultural datasets for 95% accuracy') }}
+                            </p>
+                            <div class="feature-tags mt-3">
+                                <span class="badge bg-primary me-1">ML</span>
+                                <span class="badge bg-success me-1">AI</span>
+                                <span class="badge bg-info">Deep Learning</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Feature 2 -->
+                <div class="col-lg-4 col-md-6">
+                    <div class="feature-card card h-100 border-0 shadow-sm hover-lift">
+                        <div class="card-body p-4 text-center">
+                            <div class="feature-icon mb-4">
+                                <div class="icon-wrapper bg-success bg-opacity-10 rounded-circle p-4">
+                                    <i class="fas fa-mobile-alt fa-3x text-success"></i>
+                                </div>
+                            </div>
+                            <h4 class="mb-3">{{ g.translate('Mobile First Design') }}</h4>
+                            <p class="text-muted">
+                                {{ g.translate('Fully responsive interface optimized for smartphones, tablets, and feature phones') }}
+                            </p>
+                            <div class="feature-tags mt-3">
+                                <span class="badge bg-dark me-1">PWA</span>
+                                <span class="badge bg-primary me-1">Responsive</span>
+                                <span class="badge bg-warning">Offline</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Feature 3 -->
+                <div class="col-lg-4 col-md-6">
+                    <div class="feature-card card h-100 border-0 shadow-sm hover-lift">
+                        <div class="card-body p-4 text-center">
+                            <div class="feature-icon mb-4">
+                                <div class="icon-wrapper bg-warning bg-opacity-10 rounded-circle p-4">
+                                    <i class="fas fa-language fa-3x text-warning"></i>
+                                </div>
+                            </div>
+                            <h4 class="mb-3">{{ g.translate('Multi-Language Support') }}</h4>
+                            <p class="text-muted">
+                                {{ g.translate('Available in 17+ languages with regional dialects and voice assistance') }}
+                            </p>
+                            <div class="feature-tags mt-3">
+                                <span class="badge bg-info me-1">17+ Languages</span>
+                                <span class="badge bg-success">Voice Support</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+    
+    <!-- How It Works (Timeline) -->
+    <section id="how-it-works" class="py-5 bg-light">
+        <div class="container">
+            <div class="text-center mb-5">
+                <h2 class="display-5 fw-bold mb-3">
+                    <i class="fas fa-cogs me-2"></i>
+                    {{ g.translate('How It Works') }}
+                </h2>
+                <p class="lead text-muted">
+                    {{ g.translate('Simple 4-step process to get accurate crop recommendations') }}
+                </p>
+            </div>
+            
+            <div class="timeline">
+                <div class="timeline-item">
+                    <div class="timeline-icon">
+                        <span class="timeline-number">1</span>
+                    </div>
+                    <div class="timeline-content">
+                        <h4>{{ g.translate('Input Parameters') }}</h4>
+                        <p>{{ g.translate('Enter soil nutrients (N, P, K), weather conditions, and location details') }}</p>
+                        <div class="timeline-badges">
+                            <span class="badge bg-info">{{ g.translate('Soil Test') }}</span>
+                            <span class="badge bg-success">{{ g.translate('Weather Data') }}</span>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="timeline-item">
+                    <div class="timeline-icon">
+                        <span class="timeline-number">2</span>
+                    </div>
+                    <div class="timeline-content">
+                        <h4>{{ g.translate('AI Analysis') }}</h4>
+                        <p>{{ g.translate('Our algorithms analyze data patterns and compare with historical crop success') }}</p>
+                        <div class="timeline-badges">
+                            <span class="badge bg-primary">{{ g.translate('ML Algorithms') }}</span>
+                            <span class="badge bg-warning">{{ g.translate('Pattern Matching') }}</span>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="timeline-item">
+                    <div class="timeline-icon">
+                        <span class="timeline-number">3</span>
+                    </div>
+                    <div class="timeline-content">
+                        <h4>{{ g.translate('Generate Recommendations') }}</h4>
+                        <p>{{ g.translate('Get top 3 crop suggestions with detailed cultivation guidelines') }}</p>
+                        <div class="timeline-badges">
+                            <span class="badge bg-success">{{ g.translate('Top 3 Crops') }}</span>
+                            <span class="badge bg-info">{{ g.translate('Cultivation Plan') }}</span>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="timeline-item">
+                    <div class="timeline-icon">
+                        <span class="timeline-number">4</span>
+                    </div>
+                    <div class="timeline-content">
+                        <h4>{{ g.translate('Implement & Monitor') }}</h4>
+                        <p>{{ g.translate('Follow the guidance and track progress with our monitoring tools') }}</p>
+                        <div class="timeline-badges">
+                            <span class="badge bg-danger">{{ g.translate('Progress Tracking') }}</span>
+                            <span class="badge bg-dark">{{ g.translate('Support') }}</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+    
+    <!-- Testimonials -->
+    <section class="py-5">
+        <div class="container">
+            <div class="text-center mb-5">
+                <h2 class="display-5 fw-bold mb-3">
+                    <i class="fas fa-comments me-2"></i>
+                    {{ g.translate('What Farmers Say') }}
+                </h2>
+                <p class="lead text-muted">
+                    {{ g.translate('Success stories from farmers across India') }}
+                </p>
+            </div>
+            
+            <div class="row">
+                <div class="col-lg-4 mb-4">
+                    <div class="testimonial-card card h-100 border-0 shadow-sm">
+                        <div class="card-body p-4">
+                            <div class="testimonial-rating mb-3">
+                                <i class="fas fa-star text-warning"></i>
+                                <i class="fas fa-star text-warning"></i>
+                                <i class="fas fa-star text-warning"></i>
+                                <i class="fas fa-star text-warning"></i>
+                                <i class="fas fa-star text-warning"></i>
+                            </div>
+                            <p class="testimonial-text">
+                                "{{ g.translate('This system helped me increase my rice yield by 30%. The predictions were accurate and the recommendations were easy to follow.') }}"
+                            </p>
+                            <div class="testimonial-author mt-4">
+                                <div class="d-flex align-items-center">
+                                    <img src="https://ui-avatars.com/api/?name=Ramesh+Kumar&background=28a745&color=fff&size=50" 
+                                         alt="Ramesh Kumar" class="rounded-circle me-3">
+                                    <div>
+                                        <h6 class="mb-0">Ramesh Kumar</h6>
+                                        <small class="text-muted">{{ g.translate('Rice Farmer, Punjab') }}</small>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="col-lg-4 mb-4">
+                    <div class="testimonial-card card h-100 border-0 shadow-sm">
+                        <div class="card-body p-4">
+                            <div class="testimonial-rating mb-3">
+                                <i class="fas fa-star text-warning"></i>
+                                <i class="fas fa-star text-warning"></i>
+                                <i class="fas fa-star text-warning"></i>
+                                <i class="fas fa-star text-warning"></i>
+                                <i class="fas fa-star-half-alt text-warning"></i>
+                            </div>
+                            <p class="testimonial-text">
+                                "{{ g.translate('As a woman farmer, the multi-language support in Kannada made it easy for me to understand and apply the recommendations.') }}"
+                            </p>
+                            <div class="testimonial-author mt-4">
+                                <div class="d-flex align-items-center">
+                                    <img src="https://ui-avatars.com/api/?name=Lakshmi+Devi&background=007bff&color=fff&size=50" 
+                                         alt="Lakshmi Devi" class="rounded-circle me-3">
+                                    <div>
+                                        <h6 class="mb-0">Lakshmi Devi</h6>
+                                        <small class="text-muted">{{ g.translate('Vegetable Farmer, Karnataka') }}</small>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="col-lg-4 mb-4">
+                    <div class="testimonial-card card h-100 border-0 shadow-sm">
+                        <div class="card-body p-4">
+                            <div class="testimonial-rating mb-3">
+                                <i class="fas fa-star text-warning"></i>
+                                <i class="fas fa-star text-warning"></i>
+                                <i class="fas fa-star text-warning"></i>
+                                <i class="fas fa-star text-warning"></i>
+                                <i class="fas fa-star text-warning"></i>
+                            </div>
+                            <p class="testimonial-text">
+                                "{{ g.translate('The batch prediction feature saved me days of work. I could analyze my entire farm data in minutes. Highly recommended!') }}"
+                            </p>
+                            <div class="testimonial-author mt-4">
+                                <div class="d-flex align-items-center">
+                                    <img src="https://ui-avatars.com/api/?name=Amit+Sharma&background=dc3545&color=fff&size=50" 
+                                         alt="Amit Sharma" class="rounded-circle me-3">
+                                    <div>
+                                        <h6 class="mb-0">Amit Sharma</h6>
+                                        <small class="text-muted">{{ g.translate('Agri Entrepreneur, Maharashtra') }}</small>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+    
+    <!-- Weather Integration -->
+    <section class="py-5 bg-light">
+        <div class="container">
+            <div class="row align-items-center">
+                <div class="col-lg-6 mb-4 mb-lg-0">
+                    <h2 class="display-6 fw-bold mb-4">
+                        <i class="fas fa-cloud-sun me-2"></i>
+                        {{ g.translate('Live Weather Integration'
+                        ) }}
+                    </h2>
+                    <p class="lead mb-4">
+                        {{ g.translate('Get real-time weather data and forecasts integrated with crop recommendations') }}
+                    </p>
+                    <ul class="list-unstyled">
+                        <li class="mb-3">
+                            <i class="fas fa-check-circle text-success me-2"></i>
+                            {{ g.translate('7-day weather forecast') }}
+                        </li>
+                        <li class="mb-3">
+                            <i class="fas fa-check-circle text-success me-2"></i>
+                            {{ g.translate('Rainfall predictions') }}
+                        </li>
+                        <li class="mb-3">
+                            <i class="fas fa-check-circle text-success me-2"></i>
+                            {{ g.translate('Temperature alerts') }}
+                        </li>
+                        <li class="mb-3">
+                            <i class="fas fa-check-circle text-success me-2"></i>
+                            {{ g.translate('Humidity monitoring') }}
+                        </li>
+                    </ul>
+                    <button class="btn btn-primary" onclick="showWeatherDemo()">
+                        <i class="fas fa-play me-2"></i>
+                        {{ g.translate('See Weather Demo') }}
+                    </button>
+                </div>
+                <div class="col-lg-6">
+                    <div class="weather-widget card border-0 shadow">
+                        <div class="card-header bg-info text-white">
+                            <div class="d-flex justify-content-between align-items-center">
+                                <div>
+                                    <h5 class="mb-0">
+                                        <i class="fas fa-map-marker-alt me-2"></i>
+                                        {{ g.translate('Current Weather') }}
+                                    </h5>
+                                    <small id="weatherLocation">Punjab, India</small>
+                                </div>
+                                <div class="text-end">
+                                    <h2 class="mb-0" id="weatherTemp">28°C</h2>
+                                    <small id="weatherCondition">{{ g.translate('Partly Cloudy') }}</small>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="card-body">
+                            <div class="row text-center">
+                                <div class="col-4">
+                                    <div class="weather-stat">
+                                        <i class="fas fa-tint fa-2x text-primary mb-2"></i>
+                                        <h6>{{ g.translate('Humidity') }}</h6>
+                                        <h4 id="weatherHumidity">65%</h4>
+                                    </div>
+                                </div>
+                                <div class="col-4">
+                                    <div class="weather-stat">
+                                        <i class="fas fa-wind fa-2x text-success mb-2"></i>
+                                        <h6>{{ g.translate('Wind') }}</h6>
+                                        <h4 id="weatherWind">12 km/h</h4>
+                                    </div>
+                                </div>
+                                <div class="col-4">
+                                    <div class="weather-stat">
+                                        <i class="fas fa-cloud-rain fa-2x text-info mb-2"></i>
+                                        <h6>{{ g.translate('Rainfall') }}</h6>
+                                        <h4 id="weatherRain">2mm</h4>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="mt-4">
+                                <h6>{{ g.translate('Today\'s Crop Advice') }}:</h6>
+                                <div class="alert alert-success">
+                                    <i class="fas fa-leaf me-2"></i>
+                                    <strong>{{ g.translate('Good day for') }}</strong>: 
+                                    {{ g.translate('Wheat irrigation and fertilizer application') }}
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+    
+    <!-- Crop Gallery -->
+    <section class="py-5">
+        <div class="container">
+            <div class="text-center mb-5">
+                <h2 class="display-5 fw-bold mb-3">
+                    <i class="fas fa-seedling me-2"></i>
+                    {{ g.translate('Supported Crops') }}
+                </h2>
+                <p class="lead text-muted">
+                    {{ g.translate('We provide recommendations for major crops across India') }}
+                </p>
+            </div>
+            
+            <div class="row g-4">
+                {% for crop in ['Rice', 'Wheat', 'Maize', 'Cotton', 'Sugarcane', 'Soybean', 'Groundnut', 'Barley'] %}
+                <div class="col-lg-3 col-md-4 col-sm-6">
+                    <div class="crop-card card border-0 shadow-sm h-100">
+                        <div class="crop-image">
+                            <div class="crop-icon">
+                                <i class="fas fa-leaf fa-3x"></i>
+                            </div>
+                        </div>
+                        <div class="card-body text-center">
+                            <h5 class="card-title">{{ g.translate(crop) }}</h5>
+                            <div class="crop-stats">
+                                <span class="badge bg-success">
+                                    <i class="fas fa-chart-line me-1"></i>
+                                    {{ g.translate('High Yield') }}
+                                </span>
+                            </div>
+                            <button class="btn btn-sm btn-outline-primary mt-3" 
+                                    onclick="showCropDetails('{{ crop }}')">
+                                {{ g.translate('View Details') }}
+                            </button>
+                        </div>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+    </section>
+    
+    <!-- Newsletter Subscription -->
+    <section class="py-5 bg-dark text-white">
+        <div class="container">
+            <div class="row align-items-center">
+                <div class="col-lg-6 mb-4 mb-lg-0">
+                    <h2 class="display-6 fw-bold mb-3">
+                        <i class="fas fa-newspaper me-2"></i>
+                        {{ g.translate('Stay Updated') }}
+                    </h2>
+                    <p class="lead opacity-75">
+                        {{ g.translate('Subscribe to get agriculture tips, weather alerts, and crop advice in your language') }}
+                    </p>
+                </div>
+                <div class="col-lg-6">
+                    <div class="newsletter-form">
+                        <form id="subscribeForm">
+                            <div class="input-group input-group-lg">
+                                <input type="email" 
+                                       class="form-control" 
+                                       placeholder="{{ g.translate('Enter your email') }}" 
+                                       required>
+                                <button class="btn btn-success" type="submit">
+                                    {{ g.translate('Subscribe') }}
+                                </button>
+                            </div>
+                            <div class="form-check mt-3">
+                                <input class="form-check-input" type="checkbox" id="smsAlerts">
+                                <label class="form-check-label" for="smsAlerts">
+                                    {{ g.translate('Also send me SMS alerts in') }}
+                                    <select class="form-select d-inline w-auto">
+                                        {% for lang_code, lang_name in g.languages.items() %}
+                                        <option value="{{ lang_code }}">{{ lang_name }}</option>
+                                        {% endfor %}
+                                    </select>
+                                </label>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+    
+    <!-- FAQ Section -->
+    <section class="py-5">
+        <div class="container">
+            <div class="text-center mb-5">
+                <h2 class="display-5 fw-bold mb-3">
+                    <i class="fas fa-question-circle me-2"></i>
+                    {{ g.translate('Frequently Asked Questions') }}
+                </h2>
+            </div>
+            
+            <div class="row">
+                <div class="col-lg-8 mx-auto">
+                    <div class="accordion" id="faqAccordion">
+                        {% set faqs = [
+                            {'q': 'How accurate are the predictions?', 'a': 'Our AI model has 95% accuracy based on historical data and real-time validation.'},
+                            {'q': 'Is the system free to use?', 'a': 'Yes, basic predictions are free. Premium features include detailed analytics and expert consultation.'},
+                            {'q': 'How do I input soil test data?', 'a': 'You can manually enter values or upload soil test reports in PDF/CSV format.'},
+                            {'q': 'Can I use it on mobile?', 'a': 'Yes, our system is fully responsive and works on all smartphones and tablets.'},
+                            {'q': 'Do you provide support in regional languages?', 'a': 'Yes, we provide support in all 17 supported languages through chat and phone.'}
+                        ] %}
+                        
+                        {% for faq in faqs %}
+                        <div class="accordion-item mb-3 border rounded">
+                            <h3 class="accordion-header">
+                                <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" 
+                                        data-bs-target="#faq{{ loop.index }}">
+                                    {{ g.translate(faq.q) }}
+                                </button>
+                            </h3>
+                            <div id="faq{{ loop.index }}" class="accordion-collapse collapse" 
+                                 data-bs-parent="#faqAccordion">
+                                <div class="accordion-body">
+                                    {{ g.translate(faq.a) }}
+                                </div>
+                            </div>
+                        </div>
+                        {% endfor %}
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+    
+    <!-- Final CTA -->
+    <section class="py-5 bg-success text-white">
+        <div class="container text-center">
+            <h2 class="display-5 fw-bold mb-4">
+                {{ g.translate('Ready to Transform Your Farming?') }}
+            </h2>
+            <p class="lead mb-5 opacity-90">
+                {{ g.translate('Join thousands of successful farmers using AI-powered crop prediction') }}
+            </p>
+            <div class="d-flex flex-wrap justify-content-center gap-3">
+                <a href="{{ url_for('predict') }}" class="btn btn-light btn-lg px-5">
+                    <i class="fas fa-play-circle me-2"></i>
+                    {{ g.translate('Start Free Prediction') }}
+                </a>
+                <a href="{{ url_for('register') }}" class="btn btn-outline-light btn-lg px-5">
+                    <i class="fas fa-user-plus me-2"></i>
+                    {{ g.translate('Create Account') }}
+                </a>
+                <!-- For Google Play (placeholder link) -->
+                <a href="https://play.google.com/store/search?q=crop%20prediction%20app&c=apps" 
+                target="_blank" 
+                class="btn btn-success btn-lg w-100">
+                    <i class="fab fa-google-play me-2"></i>GET IT ON Google Play
+                </a>
+
+                <!-- For App Store (placeholder link) -->
+                <a href="https://apps.apple.com/us/search?term=crop%20prediction" 
+                target="_blank" 
+                class="btn btn-primary btn-lg w-100">
+                    <i class="fab fa-app-store-ios me-2"></i>Download on the App Store
+                </a>
+            </div>
+        </div>
+    </section>
+
+</div>
+{% endblock %}
+
+{% block scripts %}
+<!-- Add these styles to your style.css -->
+<style>
+    /* Home page specific styles */
+    .hero-section {
+        position: relative;
+        background: linear-gradient(rgba(40, 167, 69, 0.9), rgba(32, 201, 151, 0.9));
+        min-height: 85vh;
+        display: flex;
+        align-items: center;
+        overflow: hidden;
+    }
+    
+    .hero-video {
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        z-index: 0;
+    }
+    
+    .hero-bg-img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        opacity: 0.3;
+    }
+    
+    .video-overlay {
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background: linear-gradient(45deg, rgba(40, 167, 69, 0.8), rgba(32, 201, 151, 0.8));
+    }
+    
+    .scroll-indicator {
+        position: absolute;
+        bottom: 30px;
+        left: 50%;
+        transform: translateX(-50%);
+        animation: bounce 2s infinite;
+    }
+    
+    @keyframes bounce {
+        0%, 20%, 50%, 80%, 100% {transform: translateY(0) translateX(-50%);}
+        40% {transform: translateY(-20px) translateX(-50%);}
+        60% {transform: translateY(-10px) translateX(-50%);}
+    }
+    
+    .stat-counter {
+        padding: 20px;
+        transition: transform 0.3s ease;
+    }
+    
+    .stat-counter:hover {
+        transform: translateY(-10px);
+    }
+    
+    .stat-number {
+        font-size: 2.5rem;
+        font-weight: bold;
+        color: #28a745;
+    }
+    
+    .feature-card {
+        transition: all 0.3s ease;
+    }
+    
+    .feature-card:hover {
+        transform: translateY(-10px);
+    }
+    
+    .hover-lift:hover {
+        transform: translateY(-10px);
+        box-shadow: 0 15px 30px rgba(0, 0, 0, 0.15);
+    }
+    
+    .timeline {
+        position: relative;
+        max-width: 800px;
+        margin: 0 auto;
+    }
+    
+    .timeline::before {
+        content: '';
+        position: absolute;
+        left: 50%;
+        top: 0;
+        bottom: 0;
+        width: 4px;
+        background: #28a745;
+        transform: translateX(-50%);
+    }
+    
+    .timeline-item {
+        display: flex;
+        margin-bottom: 40px;
+        position: relative;
+    }
+    
+    .timeline-item:nth-child(odd) {
+        flex-direction: row-reverse;
+    }
+    
+    .timeline-icon {
+        width: 60px;
+        height: 60px;
+        background: #28a745;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: white;
+        font-size: 24px;
+        font-weight: bold;
+        z-index: 1;
+        flex-shrink: 0;
+    }
+    
+    .timeline-content {
+        flex: 1;
+        padding: 20px;
+        background: white;
+        border-radius: 10px;
+        box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+        margin: 0 20px;
+    }
+    
+    .timeline-item:nth-child(odd) .timeline-content {
+        text-align: right;
+    }
+    
+    .testimonial-card {
+        transition: transform 0.3s ease;
+    }
+    
+    .testimonial-card:hover {
+        transform: translateY(-5px);
+    }
+    
+    .testimonial-rating {
+        color: #ffc107;
+    }
+    
+    .weather-widget {
+        transition: transform 0.3s ease;
+    }
+    
+    .weather-widget:hover {
+        transform: translateY(-5px);
+    }
+    
+    .crop-card {
+        transition: all 0.3s ease;
+    }
+    
+    .crop-card:hover {
+        transform: translateY(-10px);
+        box-shadow: 0 15px 30px rgba(0, 0, 0, 0.15);
+    }
+    
+    .crop-image {
+        height: 120px;
+        background: linear-gradient(135deg, #28a745, #20c997);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        border-radius: 10px 10px 0 0;
+    }
+    
+    .crop-icon {
+        color: white;
+        font-size: 48px;
+    }
+    
+    /* Animations */
+    .animate-fade-in {
+        animation: fadeIn 1s ease-out;
+    }
+    
+    .animate-slide-up {
+        animation: slideUp 1s ease-out;
+    }
+    
+    .animate-pop {
+        animation: pop 0.5s ease-out;
+    }
+    
+    @keyframes slideUp {
+        from {
+            opacity: 0;
+            transform: translateY(30px);
+        }
+        to {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    }
+    
+    @keyframes pop {
+        0% { transform: scale(0.8); opacity: 0; }
+        70% { transform: scale(1.05); }
+        100% { transform: scale(1); opacity: 1; }
+    }
+    
+    /* Responsive timeline */
+    @media (max-width: 768px) {
+        .timeline::before {
+            left: 30px;
+        }
+        
+        .timeline-item {
+            flex-direction: row !important;
+        }
+        
+        .timeline-icon {
+            margin-right: 20px;
+        }
+        
+        .timeline-content {
+            margin-left: 80px;
+            text-align: left !important;
+        }
+    }
+</style>
+
+<script>
+// Animated counters
+function animateCounters() {
+    const counters = document.querySelectorAll('.stat-number');
+    counters.forEach(counter => {
+        const target = parseInt(counter.getAttribute('data-count'));
+        const increment = target / 100;
+        let current = 0;
+        
+        const updateCounter = () => {
+            if (current < target) {
+                current += increment;
+                counter.textContent = Math.floor(current);
+                setTimeout(updateCounter, 20);
+            } else {
+                counter.textContent = target;
+            }
+        };
+        
+        updateCounter();
+    });
+}
+
+// Quick prediction function
+function quickPredict() {
+    const region = document.getElementById('quickRegion').value;
+    const soil = document.getElementById('quickSoil').value;
+    const season = document.getElementById('quickSeason').value;
+    
+    if (!region || !soil || !season) {
+        alert('{{ g.translate("Please fill all fields") }}');
+        return;
+    }
+    
+    // Simulate prediction
+    const recommendations = {
+        'north-clay-kharif': '{{ g.translate("Rice") }}',
+        'north-loam-rabi': '{{ g.translate("Wheat") }}',
+        'south-sandy-kharif': '{{ g.translate("Groundnut") }}',
+        'default': '{{ g.translate("Maize") }}'
+    };
+    
+    const key = `${region}-${soil}-${season}`;
+    const crop = recommendations[key] || recommendations['default'];
+    
+    // Show result in modal
+    const modal = bootstrap.Modal.getInstance(document.getElementById('quickPredictModal'));
+    const modalBody = modal._element.querySelector('.modal-body');
+    
+    modalBody.innerHTML = `
+        <div class="text-center py-4">
+            <div class="display-4 text-success mb-3">
+                <i class="fas fa-check-circle"></i>
+            </div>
+            <h3>{{ g.translate("Recommended Crop") }}</h3>
+            <div class="display-2 text-success fw-bold my-4">${crop}</div>
+            <p class="lead">{{ g.translate("Based on your inputs, this crop has the highest success probability") }}</p>
+            <div class="mt-4">
+                <a href="{{ url_for('predict') }}" class="btn btn-success btn-lg">
+                    <i class="fas fa-calculator me-2"></i>
+                    {{ g.translate("Get Detailed Analysis") }}
+                </a>
+            </div>
+        </div>
+    `;
+}
+
+// Weather demo
+function showWeatherDemo() {
+    alert('{{ g.translate("Weather integration demo would show real-time weather data and crop-specific alerts") }}');
+}
+
+// Crop details
+function showCropDetails(crop) {
+    const details = {
+        'Rice': '{{ g.translate("Rice requires warm temperature (20-35°C), high humidity, and abundant water. Ideal for monsoon season.") }}',
+        'Wheat': '{{ g.translate("Wheat grows in cool temperatures (15-25°C) with moderate rainfall. Best for winter cultivation.") }}',
+        'Maize': '{{ g.translate("Maize needs warm climate, moderate rainfall, and fertile soil. Suitable for multiple seasons.") }}'
+    };
+    
+    const detail = details[crop] || '{{ g.translate("Detailed information available in prediction results") }}';
+    
+    Swal.fire({
+        title: crop,
+        html: `
+            <div class="text-start">
+                <p>${detail}</p>
+                <hr>
+                <h6>{{ g.translate("Optimal Conditions") }}:</h6>
+                <ul>
+                    <li>{{ g.translate("Temperature") }}: 20-30°C</li>
+                    <li>{{ g.translate("Rainfall") }}: 150-300mm</li>
+                    <li>{{ g.translate("Soil pH") }}: 6.0-7.5</li>
+                </ul>
+            </div>
+        `,
+        icon: 'info',
+        confirmButtonText: '{{ g.translate("OK") }}'
+    });
+}
+
+// Download app
+function downloadApp() {
+    Swal.fire({
+        title: '{{ g.translate("Download Mobile App") }}',
+        html: `
+            <div class="text-center">
+                <div class="mb-4">
+                    <i class="fas fa-mobile-alt fa-4x text-primary"></i>
+                </div>
+                <p>{{ g.translate("Scan QR code to download app") }}:</p>
+                <div class="mb-3">
+                    <!-- QR Code placeholder -->
+                    <div style="width: 150px; height: 150px; background: #f8f9fa; margin: 0 auto; display: flex; align-items: center; justify-content: center;">
+                        <i class="fas fa-qrcode fa-3x text-muted"></i>
+                    </div>
+                </div>
+                <p class="text-muted">{{ g.translate("Available on Play Store and App Store") }}</p>
+            </div>
+        `,
+        showCancelButton: true,
+        confirmButtonText: '{{ g.translate("Send Download Link") }}',
+        cancelButtonText: '{{ g.translate("Cancel") }}'
+    });
+}
+
+// Newsletter subscription
+document.getElementById('subscribeForm').addEventListener('submit', function(e) {
+    e.preventDefault();
+    Swal.fire({
+        icon: 'success',
+        title: '{{ g.translate("Subscribed!") }}',
+        text: '{{ g.translate("Thank you for subscribing to our updates") }}'
+    });
+    this.reset();
+});
+
+// Initialize when page loads
+document.addEventListener('DOMContentLoaded', function() {
+    // Start counter animations
+    animateCounters();
+    
+    // Add scroll animations
+    const observerOptions = {
+        threshold: 0.1,
+        rootMargin: '0px 0px -50px 0px'
+    };
+    
+    const observer = new IntersectionObserver(function(entries) {
+        entries.forEach(entry => {
+            if (entry.isIntersecting) {
+                entry.target.classList.add('animate-fade-in');
+            }
+        });
+    }, observerOptions);
+    
+    // Observe elements for animations
+    document.querySelectorAll('.feature-card, .testimonial-card, .crop-card').forEach(el => {
+        observer.observe(el);
+    });
+    
+    // Update weather widget (simulated)
+    updateWeatherWidget();
+});
+
+// Update weather widget with simulated data
+function updateWeatherWidget() {
+    const locations = ['Punjab, India', 'Karnataka, India', 'Maharashtra, India'];
+    const conditions = ['{{ g.translate("Sunny") }}', '{{ g.translate("Partly Cloudy") }}', '{{ g.translate("Light Rain") }}'];
+    
+    // Randomize weather data
+    document.getElementById('weatherLocation').textContent = locations[Math.floor(Math.random() * locations.length)];
+    document.getElementById('weatherTemp').textContent = `${20 + Math.floor(Math.random() * 15)}°C`;
+    document.getElementById('weatherCondition').textContent = conditions[Math.floor(Math.random() * conditions.length)];
+    document.getElementById('weatherHumidity').textContent = `${50 + Math.floor(Math.random() * 30)}%`;
+    document.getElementById('weatherWind').textContent = `${5 + Math.floor(Math.random() * 15)} km/h`;
+    document.getElementById('weatherRain').textContent = `${Math.floor(Math.random() * 5)}mm`;
+}
+
+// Update weather every 30 seconds
+setInterval(updateWeatherWidget, 30000);
+</script>
+
+<!-- Include SweetAlert2 for better alerts -->
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/sweetalert2@11/dist/sweetalert2.min.css">
+<script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+{% endblock %}

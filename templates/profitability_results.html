@@ -1,0 +1,335 @@
+{% extends "base.html" %}
+
+{% block title %}Profitability Results{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+    <div class="row mb-4">
+        <div class="col-12">
+            <h1 class="mb-3">{{ translate('Crop Profitability Results') }}</h1>
+            <div class="alert alert-info">
+                <i class="bi bi-graph-up"></i> 
+                {{ translate('Profitability analysis for') }} <strong>{{ crop_data.crop_name }}</strong>
+                {{ translate('cultivation') }}
+            </div>
+        </div>
+    </div>
+    
+    <!-- Summary Cards -->
+    <div class="row mb-4">
+        <div class="col-md-3 col-6 mb-3">
+            <div class="card text-center border-success">
+                <div class="card-body">
+                    <h6 class="text-muted">{{ translate('Total Cost') }}</h6>
+                    <h3 class="text-danger">₹{{ "%.0f"|format(profitability.total_cost) }}</h3>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3 col-6 mb-3">
+            <div class="card text-center border-primary">
+                <div class="card-body">
+                    <h6 class="text-muted">{{ translate('Total Revenue') }}</h6>
+                    <h3 class="text-primary">₹{{ "%.0f"|format(profitability.total_revenue) }}</h3>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3 col-6 mb-3">
+            <div class="card text-center border-warning">
+                <div class="card-body">
+                    <h6 class="text-muted">{{ translate('Net Profit') }}</h6>
+                    <h3 class="{{ 'text-success' if profitability.profit > 0 else 'text-danger' }}">
+                        ₹{{ "%.0f"|format(profitability.profit) }}
+                    </h3>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3 col-6 mb-3">
+            <div class="card text-center border-info">
+                <div class="card-body">
+                    <h6 class="text-muted">{{ translate('ROI') }}</h6>
+                    <h3 class="{{ 'text-success' if profitability.roi_percentage > 0 else 'text-danger' }}">
+                        {{ "%.1f"|format(profitability.roi_percentage) }}%
+                    </h3>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="row">
+        <!-- Input Summary -->
+        <div class="col-md-6 mb-4">
+            <div class="card">
+                <div class="card-header bg-secondary text-white">
+                    <h5 class="mb-0">{{ translate('Input Summary') }}</h5>
+                </div>
+                <div class="card-body">
+                    <ul class="list-group list-group-flush">
+                        <li class="list-group-item d-flex justify-content-between">
+                            <span>{{ translate('Crop') }}</span>
+                            <strong>{{ crop_data.crop_name }}</strong>
+                        </li>
+                        <li class="list-group-item d-flex justify-content-between">
+                            <span>{{ translate('Area') }}</span>
+                            <strong>{{ "%.2f"|format(crop_data.area) }} {{ translate('hectares') }}</strong>
+                        </li>
+                        <li class="list-group-item d-flex justify-content-between">
+                            <span>{{ translate('Expected Yield') }}</span>
+                            <strong>{{ "%.0f"|format(crop_data.expected_yield) }} kg/hectare</strong>
+                        </li>
+                        <li class="list-group-item d-flex justify-content-between">
+                            <span>{{ translate('Market Price') }}</span>
+                            <strong>₹{{ crop_data.market_price }}/{{ translate('quintal') }}</strong>
+                        </li>
+                    </ul>
+                    
+                    <h6 class="mt-4">{{ translate('Cost Breakdown (per hectare)') }}</h6>
+                    <div class="table-responsive">
+                        <table class="table table-sm">
+                            <thead>
+                                <tr>
+                                    <th>{{ translate('Component') }}</th>
+                                    <th>{{ translate('Cost (₹)') }}</th>
+                                    <th>{{ translate('% of Total') }}</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% set total_cost_per_ha = profitability.cost_per_hectare %}
+                                <tr>
+                                    <td>{{ translate('Seeds') }}</td>
+                                    <td>₹{{ "%.0f"|format(crop_data.seed_cost) }}</td>
+                                    <td>{{ "%.1f"|format(crop_data.seed_cost / total_cost_per_ha * 100) if total_cost_per_ha > 0 else 0 }}%</td>
+                                </tr>
+                                <tr>
+                                    <td>{{ translate('Fertilizers') }}</td>
+                                    <td>₹{{ "%.0f"|format(crop_data.fertilizer_cost) }}</td>
+                                    <td>{{ "%.1f"|format(crop_data.fertilizer_cost / total_cost_per_ha * 100) if total_cost_per_ha > 0 else 0 }}%</td>
+                                </tr>
+                                <tr>
+                                    <td>{{ translate('Labor') }}</td>
+                                    <td>₹{{ "%.0f"|format(crop_data.labor_cost) }}</td>
+                                    <td>{{ "%.1f"|format(crop_data.labor_cost / total_cost_per_ha * 100) if total_cost_per_ha > 0 else 0 }}%</td>
+                                </tr>
+                                <tr>
+                                    <td>{{ translate('Irrigation') }}</td>
+                                    <td>₹{{ "%.0f"|format(crop_data.irrigation_cost) }}</td>
+                                    <td>{{ "%.1f"|format(crop_data.irrigation_cost / total_cost_per_ha * 100) if total_cost_per_ha > 0 else 0 }}%</td>
+                                </tr>
+                                <tr>
+                                    <td>{{ translate('Pesticides') }}</td>
+                                    <td>₹{{ "%.0f"|format(crop_data.pesticide_cost) }}</td>
+                                    <td>{{ "%.1f"|format(crop_data.pesticide_cost / total_cost_per_ha * 100) if total_cost_per_ha > 0 else 0 }}%</td>
+                                </tr>
+                                <tr>
+                                    <td>{{ translate('Equipment') }}</td>
+                                    <td>₹{{ "%.0f"|format(crop_data.equipment_cost) }}</td>
+                                    <td>{{ "%.1f"|format(crop_data.equipment_cost / total_cost_per_ha * 100) if total_cost_per_ha > 0 else 0 }}%</td>
+                                </tr>
+                                <tr class="table-active">
+                                    <td><strong>{{ translate('Total per Hectare') }}</strong></td>
+                                    <td><strong>₹{{ "%.0f"|format(total_cost_per_ha) }}</strong></td>
+                                    <td><strong>100%</strong></td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Profitability Analysis -->
+        <div class="col-md-6 mb-4">
+            <div class="card">
+                <div class="card-header bg-success text-white">
+                    <h5 class="mb-0">{{ translate('Profitability Analysis') }}</h5>
+                </div>
+                <div class="card-body">
+                    <!-- ROI Gauge -->
+                    <div class="text-center mb-4">
+                        <div class="display-1">
+                            {% if profitability.roi_percentage >= 50 %}
+                            <i class="bi bi-emoji-laughing text-success"></i>
+                            {% elif profitability.roi_percentage >= 20 %}
+                            <i class="bi bi-emoji-smile text-warning"></i>
+                            {% elif profitability.roi_percentage > 0 %}
+                            <i class="bi bi-emoji-neutral text-info"></i>
+                            {% else %}
+                            <i class="bi bi-emoji-frown text-danger"></i>
+                            {% endif %}
+                        </div>
+                        <h2 class="mt-2">{{ "%.1f"|format(profitability.roi_percentage) }}% ROI</h2>
+                        <span class="badge bg-{% if profitability.roi_percentage >= 50 %}success{% elif profitability.roi_percentage >= 20 %}warning{% elif profitability.roi_percentage > 0 %}info{% else %}danger{% endif %} fs-6">
+                            {% if profitability.roi_percentage >= 50 %}
+                            {{ translate('Excellent') }}
+                            {% elif profitability.roi_percentage >= 20 %}
+                            {{ translate('Good') }}
+                            {% elif profitability.roi_percentage > 0 %}
+                            {{ translate('Fair') }}
+                            {% else %}
+                            {{ translate('Loss Making') }}
+                            {% endif %}
+                        </span>
+                    </div>
+                    
+                    <!-- Key Metrics -->
+                    <div class="row text-center">
+                        <div class="col-6 mb-3">
+                            <div class="p-3 border rounded">
+                                <small class="text-muted d-block">{{ translate('Revenue/Hectare') }}</small>
+                                <strong class="text-primary">₹{{ "%.0f"|format(profitability.revenue_per_hectare) }}</strong>
+                            </div>
+                        </div>
+                        <div class="col-6 mb-3">
+                            <div class="p-3 border rounded">
+                                <small class="text-muted d-block">{{ translate('Cost/Hectare') }}</small>
+                                <strong class="text-danger">₹{{ "%.0f"|format(profitability.cost_per_hectare) }}</strong>
+                            </div>
+                        </div>
+                        <div class="col-6 mb-3">
+                            <div class="p-3 border rounded">
+                                <small class="text-muted d-block">{{ translate('Profit/Hectare') }}</small>
+                                <strong class="{{ 'text-success' if (profitability.revenue_per_hectare - profitability.cost_per_hectare) > 0 else 'text-danger' }}">
+                                    ₹{{ "%.0f"|format(profitability.revenue_per_hectare - profitability.cost_per_hectare) }}
+                                </strong>
+                            </div>
+                        </div>
+                        <div class="col-6 mb-3">
+                            <div class="p-3 border rounded">
+                                <small class="text-muted d-block">{{ translate('Break-even Yield') }}</small>
+                                <strong>{{ "%.0f"|format(profitability.breakeven_yield) }} kg/ha</strong>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Profit/Loss Chart -->
+                    <div class="mt-4">
+                        <h6>{{ translate('Profit/Loss Distribution') }}</h6>
+                        <div class="progress" style="height: 30px;">
+                            {% if profitability.total_revenue > 0 %}
+                                {% set profit_percent = (profitability.profit / profitability.total_revenue * 100) %}
+                                {% set cost_percent = (profitability.total_cost / profitability.total_revenue * 100) %}
+                            {% else %}
+                                {% set profit_percent = 0 %}
+                                {% set cost_percent = 100 %}
+                            {% endif %}
+                            
+                            {% if profit_percent > 0 %}
+                            <div class="progress-bar bg-success profit-bar" 
+                                data-width="{{ profit_percent }}">
+                                {{ "%.1f"|format(profit_percent) }}% {{ translate('Profit') }}
+                            </div>
+                            {% endif %}
+                            
+                            <div class="progress-bar bg-danger cost-bar" 
+                                data-width="{{ cost_percent }}">
+                                {{ "%.1f"|format(cost_percent) }}% {{ translate('Cost') }}
+                            </div>
+                        </div>
+                        <small class="text-muted">{{ translate('Revenue distribution between cost and profit') }}</small>
+                    </div>
+
+                    <script>
+                    document.addEventListener('DOMContentLoaded', function() {
+                        // Set progress bar widths
+                        const profitBar = document.querySelector('.profit-bar');
+                        const costBar = document.querySelector('.cost-bar');
+                        
+                        if (profitBar) {
+                            profitBar.style.width = profitBar.getAttribute('data-width') + '%';
+                        }
+                        if (costBar) {
+                            costBar.style.width = costBar.getAttribute('data-width') + '%';
+                        }
+                    });
+                    </script>  
+    
+    <!-- Recommendations -->
+    <div class="row mt-4">
+        <div class="col-12">
+            <div class="card">
+                <div class="card-header bg-warning">
+                    <h5 class="mb-0 text-white">{{ translate('Recommendations') }}</h5>
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-md-6">
+                            {% if profitability.profit > 0 %}
+                            <div class="alert alert-success">
+                                <h6><i class="bi bi-check-circle"></i> {{ translate('Profitable Venture') }}</h6>
+                                <p>{{ translate('This crop cultivation appears profitable. Consider the following:') }}</p>
+                                <ul>
+                                    <li>{{ translate('Scale up production for higher profits') }}</li>
+                                    <li>{{ translate('Consider contract farming for assured prices') }}</li>
+                                    <li>{{ translate('Explore government subsidy schemes') }}</li>
+                                </ul>
+                            </div>
+                            {% else %}
+                            <div class="alert alert-danger">
+                                <h6><i class="bi bi-exclamation-triangle"></i> {{ translate('Loss Making Venture') }}</h6>
+                                <p>{{ translate('This crop cultivation may not be profitable. Consider:') }}</p>
+                                <ul>
+                                    <li>{{ translate('Reduce input costs through bulk purchasing') }}</li>
+                                    <li>{{ translate('Explore alternative crops with better ROI') }}</li>
+                                    <li>{{ translate('Consider value addition (processing)') }}</li>
+                                </ul>
+                            </div>
+                            {% endif %}
+                        </div>
+                        <div class="col-md-6">
+                            <h6>{{ translate('Cost Optimization Suggestions') }}</h6>
+                            <ul class="list-unstyled">
+                                <li class="mb-2">
+                                    <i class="bi bi-lightbulb text-warning"></i>
+                                    <strong>{{ translate('Labor Cost:') }}</strong> 
+                                    {{ translate('Consider mechanization for labor-intensive tasks') }}
+                                </li>
+                                <li class="mb-2">
+                                    <i class="bi bi-lightbulb text-warning"></i>
+                                    <strong>{{ translate('Input Cost:') }}</strong> 
+                                    {{ translate('Bulk purchase of seeds/fertilizers can save 10-15%') }}
+                                </li>
+                                <li class="mb-2">
+                                    <i class="bi bi-lightbulb text-warning"></i>
+                                    <strong>{{ translate('Irrigation:') }}</strong> 
+                                    {{ translate('Drip irrigation can reduce water costs by 30-40%') }}
+                                </li>
+                                <li>
+                                    <i class="bi bi-lightbulb text-warning"></i>
+                                    <strong>{{ translate('Government Schemes:') }}</strong> 
+                                    {{ translate('Check PM-KISAN, PMFBY for subsidies') }}
+                                </li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Action Buttons -->
+    <div class="row mt-4">
+        <div class="col-12">
+            <div class="d-flex justify-content-between">
+                <a href="{{ url_for('marketplace') }}" class="btn btn-outline-primary">
+                    <i class="bi bi-arrow-left"></i> {{ translate('Back to Marketplace') }}
+                </a>
+                <div>
+                    <button class="btn btn-outline-success" onclick="window.print()">
+                        <i class="bi bi-printer"></i> {{ translate('Print Report') }}
+                    </button>
+                    <a href="{{ url_for('crop_prices') }}?crop={{ crop_data.crop_name }}" class="btn btn-primary">
+                        <i class="bi bi-graph-up"></i> {{ translate('Check Market Prices') }}
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+@media print {
+    .btn, .no-print {
+        display: none !important;
+    }
+}
+</style>
+{% endblock %}

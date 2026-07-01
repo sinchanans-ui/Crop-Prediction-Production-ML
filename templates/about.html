@@ -1,0 +1,309 @@
+{% extends "base.html" %}
+
+{% block title %}{{ g.translate('About') }} - {{ g.translate('Crop Prediction System') }}{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-lg-10 mx-auto">
+        <!-- Hero Section -->
+        <div class="card shadow mb-4">
+            <div class="card-body text-center py-5">
+                <h1 class="display-4 text-success mb-4">
+                    <i class="fas fa-seedling"></i> {{ g.translate('About Our System') }}
+                </h1>
+                <p class="lead">
+                    {{ g.translate('AI-powered crop prediction for sustainable agriculture worldwide') }}
+                </p>
+            </div>
+        </div>
+        
+        <!-- Mission -->
+        <div class="card shadow mb-4">
+            <div class="card-header bg-success text-white">
+                <h3 class="mb-0">
+                    <i class="fas fa-bullseye me-2"></i>
+                    {{ g.translate('Our Mission') }}
+                </h3>
+            </div>
+            <div class="card-body">
+                <p class="lead">
+                    {{ g.translate('To empower farmers with AI-driven insights for better crop selection, increased yield, and sustainable farming practices') }}
+                </p>
+                <div class="row mt-4">
+                    <div class="col-md-4 text-center mb-3">
+                        <div class="p-3 border rounded">
+                            <i class="fas fa-robot fa-3x text-primary mb-3"></i>
+                            <h5>{{ g.translate('AI Technology') }}</h5>
+                            <p>{{ g.translate('Advanced machine learning algorithms') }}</p>
+                        </div>
+                    </div>
+                    <div class="col-md-4 text-center mb-3">
+                        <div class="p-3 border rounded">
+                            <i class="fas fa-globe fa-3x text-success mb-3"></i>
+                            <h5>{{ g.translate('Global Reach') }}</h5>
+                            <p>{{ g.translate('Supporting farmers worldwide') }}</p>
+                        </div>
+                    </div>
+                    <div class="col-md-4 text-center mb-3">
+                        <div class="p-3 border rounded">
+                            <i class="fas fa-leaf fa-3x text-warning mb-3"></i>
+                            <h5>{{ g.translate('Sustainability') }}</h5>
+                            <p>{{ g.translate('Promoting eco-friendly farming') }}</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Technology Stack -->
+        <div class="card shadow mb-4">
+            <div class="card-header bg-primary text-white">
+                <h3 class="mb-0">
+                    <i class="fas fa-cogs me-2"></i>
+                    {{ g.translate('Technology Stack') }}
+                </h3>
+            </div>
+            <div class="card-body">
+                <div class="row">
+                    <div class="col-md-6">
+                        <h5><i class="fas fa-server me-2"></i>{{ g.translate('Backend') }}</h5>
+                        <ul class="list-group list-group-flush">
+                            <li class="list-group-item">
+                                <i class="fab fa-python text-primary me-2"></i>
+                                <strong>Python Flask</strong> - {{ g.translate('Web Framework') }}
+                            </li>
+                            <li class="list-group-item">
+                                <i class="fas fa-brain text-success me-2"></i>
+                                <strong>Scikit-learn</strong> - {{ g.translate('Machine Learning') }}
+                            </li>
+                            <li class="list-group-item">
+                                <i class="fas fa-database text-info me-2"></i>
+                                <strong>Pandas & NumPy</strong> - {{ g.translate('Data Processing') }}
+                            </li>
+                        </ul>
+                    </div>
+                    <div class="col-md-6">
+                        <h5><i class="fas fa-desktop me-2"></i>{{ g.translate('Frontend') }}</h5>
+                        <ul class="list-group list-group-flush">
+                            <li class="list-group-item">
+                                <i class="fab fa-html5 text-danger me-2"></i>
+                                <strong>HTML5</strong> - {{ g.translate('Markup') }}
+                            </li>
+                            <li class="list-group-item">
+                                <i class="fab fa-css3-alt text-primary me-2"></i>
+                                <strong>CSS3</strong> - {{ g.translate('Styling') }}
+                            </li>
+                            <li class="list-group-item">
+                                <i class="fab fa-js-square text-warning me-2"></i>
+                                <strong>JavaScript</strong> - {{ g.translate('Interactivity') }}
+                            </li>
+                            <li class="list-group-item">
+                                <i class="fas fa-chart-bar text-success me-2"></i>
+                                <strong>Chart.js</strong> - {{ g.translate('Visualization') }}
+                            </li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Supported Languages -->
+        <div class="card shadow mb-4">
+            <div class="card-header bg-info text-white">
+                <h3 class="mb-0">
+                    <i class="fas fa-language me-2"></i>
+                    {{ g.translate('Supported Languages') }}
+                </h3>
+            </div>
+            <div class="card-body">
+                <p class="lead">
+                    {{ g.translate('Our system is available in multiple languages to serve farmers across the globe') }}
+                </p>
+                
+                <div class="row mt-4">
+                    {% for lang_code, lang_name in g.languages.items() %}
+                    <div class="col-md-3 col-sm-4 col-6 mb-3">
+                        <div class="language-card p-3 border rounded text-center">
+                            <img src="{{ url_for('static', filename='flags/' ~ config.LANGUAGE_FLAGS.get(lang_code, 'us.png')) }}" 
+                                 alt="{{ lang_code }}" width="40" class="mb-2">
+                            <h6>{{ lang_name }}</h6>
+                            <small>({{ lang_code|upper }})</small>
+                            <br>
+                            <a href="{{ url_for('set_language', lang=lang_code) }}" 
+                               class="btn btn-sm mt-2 {% if lang_code == g.current_lang %}btn-success{% else %}btn-outline-primary{% endif %}">
+                                {% if lang_code == g.current_lang %}
+                                <i class="fas fa-check"></i> {{ g.translate('Current') }}
+                                {% else %}
+                                {{ g.translate('Switch to') }}
+                                {% endif %}
+                            </a>
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+        </div>
+        
+        <!-- Features -->
+        <div class="card shadow mb-4">
+            <div class="card-header bg-warning text-dark">
+                <h3 class="mb-0">
+                    <i class="fas fa-star me-2"></i>
+                    {{ g.translate('Key Features') }}
+                </h3>
+            </div>
+            <div class="card-body">
+                <div class="row">
+                    <div class="col-md-6">
+                        <div class="feature-item mb-4">
+                            <h5><i class="fas fa-robot text-primary me-2"></i>{{ g.translate('AI Predictions') }}</h5>
+                            <p>{{ g.translate('Machine learning models trained on agricultural data') }}</p>
+                        </div>
+                        <div class="feature-item mb-4">
+                            <h5><i class="fas fa-file-upload text-success me-2"></i>{{ g.translate('Batch Processing') }}</h5>
+                            <p>{{ g.translate('Upload CSV/Excel files for multiple predictions') }}</p>
+                        </div>
+                        <div class="feature-item mb-4">
+                            <h5><i class="fas fa-chart-line text-info me-2"></i>{{ g.translate('Dashboard Analytics') }}</h5>
+                            <p>{{ g.translate('Interactive charts and visualizations') }}</p>
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="feature-item mb-4">
+                            <h5><i class="fas fa-language text-warning me-2"></i>{{ g.translate('Multi-language Support') }}</h5>
+                            <p>{{ g.translate('Available in') }} {{ g.languages|length }} {{ g.translate('languages') }}</p>
+                        </div>
+                        <div class="feature-item mb-4">
+                            <h5><i class="fas fa-mobile-alt text-danger me-2"></i>{{ g.translate('Responsive Design') }}</h5>
+                            <p>{{ g.translate('Works on desktop, tablet, and mobile devices') }}</p>
+                        </div>
+                        <div class="feature-item mb-4">
+                            <h5><i class="fas fa-shield-alt text-dark me-2"></i>{{ g.translate('Secure & Reliable') }}</h5>
+                            <p>{{ g.translate('Industry-standard security practices') }}</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Team -->
+        <div class="card shadow mb-4">
+            <div class="card-header bg-dark text-white">
+                <h3 class="mb-0">
+                    <i class="fas fa-users me-2"></i>
+                    {{ g.translate('Our Team') }}
+                </h3>
+            </div>
+            <div class="card-body">
+                <div class="row text-center">
+                    <div class="col-md-4 mb-4">
+                        <div class="team-card p-3">
+                            <img src="https://ui-avatars.com/api/?name=AI+Engineer&background=007bff&color=fff&size=150" 
+                                 class="rounded-circle mb-3" alt="Team Member">
+                            <h5>{{ g.translate('AI Engineer') }}</h5>
+                            <p class="text-muted">{{ g.translate('Machine Learning Specialist') }}</p>
+                        </div>
+                    </div>
+                    <div class="col-md-4 mb-4">
+                        <div class="team-card p-3">
+                            <img src="https://ui-avatars.com/api/?name=Web+Developer&background=28a745&color=fff&size=150" 
+                                 class="rounded-circle mb-3" alt="Team Member">
+                            <h5>{{ g.translate('Web Developer') }}</h5>
+                            <p class="text-muted">{{ g.translate('Full Stack Developer') }}</p>
+                        </div>
+                    </div>
+                    <div class="col-md-4 mb-4">
+                        <div class="team-card p-3">
+                            <img src="https://ui-avatars.com/api/?name=Agri+Expert&background=ffc107&color=fff&size=150" 
+                                 class="rounded-circle mb-3" alt="Team Member">
+                            <h5>{{ g.translate('Agriculture Expert') }}</h5>
+                            <p class="text-muted">{{ g.translate('Domain Specialist') }}</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Contact -->
+        <div class="card shadow">
+            <div class="card-header bg-success text-white">
+                <h3 class="mb-0">
+                    <i class="fas fa-envelope me-2"></i>
+                    {{ g.translate('Contact Us') }}
+                </h3>
+            </div>
+            <div class="card-body">
+                <div class="row">
+                    <div class="col-md-6">
+                        <h5><i class="fas fa-handshake me-2"></i>{{ g.translate('Get in Touch') }}</h5>
+                        <ul class="list-unstyled">
+                            <li class="mb-3">
+                                <i class="fas fa-envelope text-primary me-2"></i>
+                                <strong>{{ g.translate('Email') }}:</strong> support@croppredict.com
+                            </li>
+                            <li class="mb-3">
+                                <i class="fas fa-phone text-success me-2"></i>
+                                <strong>{{ g.translate('Phone') }}:</strong> +1 (555) 123-4567
+                            </li>
+                            <li class="mb-3">
+                                <i class="fas fa-map-marker-alt text-danger me-2"></i>
+                                <strong>{{ g.translate('Address') }}:</strong> 123 Farm Tech Street, Agri City
+                            </li>
+                        </ul>
+                    </div>
+                    <div class="col-md-6">
+                        <h5><i class="fas fa-clock me-2"></i>{{ g.translate('Support Hours') }}</h5>
+                        <ul class="list-unstyled">
+                            <li class="mb-2">
+                                <strong>{{ g.translate('Monday - Friday') }}:</strong> 9:00 AM - 6:00 PM
+                            </li>
+                            <li class="mb-2">
+                                <strong>{{ g.translate('Saturday') }}:</strong> 10:00 AM - 4:00 PM
+                            </li>
+                            <li class="mb-2">
+                                <strong>{{ g.translate('Sunday') }}:</strong> {{ g.translate('Closed') }}
+                            </li>
+                        </ul>
+                    </div>
+                </div>
+                
+                <div class="alert alert-info mt-4">
+                    <h6><i class="fas fa-info-circle me-2"></i>{{ g.translate('Need Help?') }}</h6>
+                    <p class="mb-0">
+                        {{ g.translate('Our support team is available in multiple languages to assist you with any questions or issues') }}
+                    </p>
+                </div>
+            </div>
+        </div>
+        
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+// Add animations for team cards
+document.querySelectorAll('.team-card').forEach(card => {
+    card.addEventListener('mouseenter', function() {
+        this.style.transform = 'translateY(-10px)';
+        this.style.transition = 'transform 0.3s ease';
+    });
+    
+    card.addEventListener('mouseleave', function() {
+        this.style.transform = 'translateY(0)';
+    });
+});
+
+// Language cards interaction
+document.querySelectorAll('.language-card').forEach(card => {
+    card.addEventListener('mouseenter', function() {
+        this.style.boxShadow = '0 10px 20px rgba(0,0,0,0.1)';
+        this.style.transition = 'all 0.3s ease';
+    });
+    
+    card.addEventListener('mouseleave', function() {
+        this.style.boxShadow = 'none';
+    });
+});
+</script>
+{% endblock %}

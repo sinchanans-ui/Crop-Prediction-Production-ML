@@ -1,0 +1,279 @@
+<!DOCTYPE html>
+<html lang="{{ g.current_lang }}">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}{{ g.translate('Crop Prediction System') }}{% endblock %}</title>
+    
+    <!-- Bootstrap CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    
+    <!-- Google Fonts for Indian Languages -->
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Devanagari:wght@400;500;700&family=Noto+Sans+Kannada:wght@400;500;700&family=Noto+Sans+Tamil:wght@400;500;700&family=Noto+Sans+Telugu:wght@400;500;700&family=Noto+Sans+Bengali:wght@400;500;700&display=swap" rel="stylesheet">
+    
+    <!-- Custom CSS -->
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/karnataka.css') }}">
+    
+    <style>
+    /* Default font */
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        /* Language-specific font overrides */
+        .kannada-font, [lang="kn"] body {
+            font-family: 'Noto Sans Kannada', sans-serif;
+        }
+        
+        .hindi-font, [lang="hi"] body {
+            font-family: 'Noto Sans Devanagari', sans-serif;
+        }
+        
+        .tamil-font, [lang="ta"] body {
+            font-family: 'Noto Sans Tamil', sans-serif;
+        }
+        
+        .telugu-font, [lang="te"] body {
+            font-family: 'Noto Sans Telugu', sans-serif;
+        }
+        
+        .bengali-font, [lang="bn"] body {
+            font-family: 'Noto Sans Bengali', sans-serif;
+        }
+
+        .bengali-font, [lang="bn"] body {
+            font-family: 'Noto Sans Bengali', sans-serif;
+        }
+        
+        .arabic-font, [lang="ar"] body {
+            font-family: 'Arial', sans-serif;
+            direction: rtl;
+            text-align: right;
+        }
+    </style>
+</head>
+<body class="{% if g.current_lang == 'kn' %}kannada-font
+             {% elif g.current_lang == 'hi' %}hindi-font
+             {% elif g.current_lang == 'ta' %}tamil-font
+             {% elif g.current_lang == 'te' %}telugu-font
+             {% elif g.current_lang == 'ml' %}malyalam-font
+             {% elif g.current_lang == 'bn' %}bengali-font
+             {% elif g.current_lang == 'ar' %}arabic-font{% endif %}">
+</head>
+<body>
+    <!-- Language Switcher -->
+    <div class="language-switcher bg-light py-2 border-bottom">
+        <div class="container">
+            <div class="d-flex justify-content-between align-items-center">
+                <div class="language-info">
+                    <small class="text-muted">
+                        <i class="fas fa-language"></i> 
+                        {{ g.translate('Current language') }}: 
+                        <strong>{{ g.languages[g.current_lang] }}</strong>
+                    </small>
+                </div>
+                
+                <div class="language-dropdown">
+                     <!-- Language Switcher (if you have one) -->
+                    <div class="dropdown">
+                        <button class="btn btn-outline-secondary dropdown-toggle" type="button" data-bs-toggle="dropdown">
+                            <img src="{{ url_for('static', filename='flags/' + g.language_flag) }}" 
+                                width="20" height="15" class="me-1">
+                            {{ g.languages.get(g.current_lang, 'English') }}
+                        </button>
+                        <ul class="dropdown-menu">
+                            <li>
+                                <a class="dropdown-item" href="{{ url_for('set_language', lang='en') }}">
+                                    <img src="{{ url_for('static', filename='flags/us.png') }}" width="20" height="15" class="me-1">
+                                    English
+                                </a>
+                            </li>
+                            <li>
+                                <a class="dropdown-item" href="{{ url_for('set_language', lang='hi') }}">
+                                    <img src="{{ url_for('static', filename='flags/in.png') }}" width="20" height="15" class="me-1">
+                                    हिन्दी
+                                </a>
+                            </li>
+                            <li>
+                                <a class="dropdown-item" href="{{ url_for('set_language', lang='kn') }}">
+                                    <img src="{{ url_for('static', filename='flags/in.png') }}" width="20" height="15" class="me-1">
+                                    ಕನ್ನಡ
+                                </a>
+                            </li>
+                            <li>
+                                <a class="dropdown-item" href="{{ url_for('set_language', lang='te') }}">
+                                    <img src="{{ url_for('static', filename='flags/in.png') }}" width="20" height="15" class="me-1">
+                                    తెలుగు
+                                </a>
+                            </li>
+                            <li>
+                                <a class="dropdown-item" href="{{ url_for('set_language', lang='ta') }}">
+                                    <img src="{{ url_for('static', filename='flags/in.png') }}" width="20" height="15" class="me-1">
+                                    தமிழ்
+                                </a>
+                            </li>
+                            <li>
+                                <a class="dropdown-item" href="{{ url_for('set_language', lang='ta') }}">
+                                    <img src="{{ url_for('static', filename='flags/in.png') }}" width="20" height="15" class="me-1">
+                                    മലയാളം
+                                </a>
+                            </li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Navigation -->
+    <nav class="navbar navbar-expand-lg navbar-dark bg-success">
+        <div class="container">
+            <a class="navbar-brand" href="{{ url_for('index') }}">
+                <i class="fas fa-seedling"></i> {{ g.translate('Crop Prediction System') }}
+            </a>
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse" id="navbarNav">
+                <ul class="navbar-nav ms-auto">
+                    <li class="nav-item">
+                        <a class="nav-link" href="{{ url_for('index') }}">
+                            <i class="fas fa-home"></i> {{ g.translate('Home') }}
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="{{ url_for('predict') }}">
+                            <i class="fas fa-calculator"></i> {{ g.translate('Predict') }}
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="{{ url_for('dashboard') }}">
+                            <i class="fas fa-chart-line"></i> {{ g.translate('Dashboard') }}
+                        </a>
+                    </li>
+                    <!-- Add these to your existing navbar -->
+                    <li class="nav-item">
+                        <a class="nav-link" href="{{ url_for('land_measurement') }}">
+                            <i class="fas fa-ruler-combined me-1"></i>{{ g.translate('Land Measurement') }}
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="{{ url_for('marketplace_home') }}">
+                            <i class="fas fa-store me-1"></i>{{ g.translate('Marketplace') }}</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="{{ url_for('karnataka_advisor_page') }}">
+                            <i class="fas fa-map-marker-alt"></i>{{ g.translate('Karnataka Advisor') }}
+                        </a>
+                    </li>
+                    <li class=" nav-item">
+                        <a class="nav-link" href="{{ url_for('qr_scanner') }}">
+                            <i class="fas fa-qr-code me-1"></i>{{ g.translate('QR Scanner') }}
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="{{ url_for('about') }}">
+                            <i class="fas fa-info-circle"></i> {{ g.translate('About') }}
+                        </a>
+                    </li>
+                    {% if session.get('logged_in') %}
+                    <li class="nav-item">
+                        <span class="nav-link">
+                            <i class="fas fa-user"></i> {{ g.translate('Welcome') }}, {{ session.username }}
+                        </span>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="{{ url_for('karnataka_advisor_page') }}">
+                            <i class="fas fa-map-marked-alt me-1"></i>
+                            {{ g.translate('Karnataka Advisor') }}
+                        </a>
+                    </li>
+                    <!-- In templates/base.html, add this to your navigation -->
+                    <li class="nav-item">
+                        <a class="nav-link" href="{{ url_for('qr_code_page') }}">
+                            <i class="fas fa-qrcode"></i>{{ g.translate('QR Code') }}
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="{{ url_for('logout') }}">
+                            <i class="fas fa-sign-out-alt"></i> {{ g.translate('Logout') }}
+                        </a>
+                    </li>
+                    {% else %}
+                    <li class="nav-item">
+                        <a class="nav-link" href="{{ url_for('login') }}">
+                            <i class="fas fa-sign-in-alt"></i> {{ g.translate('Login') }}
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="{{ url_for('register') }}">
+                            <i class="fas fa-user-plus"></i> {{ g.translate('Register') }}
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="{{ url_for('qr_code_page') }}">
+                            <i class="fas fa-qrcode"></i> QR Code
+                        </a>
+                    </li>
+                    {% endif %}
+                </ul>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Flash Messages -->
+    <div class="container mt-3">
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+                {% for category, message in messages %}
+                    <div class="alert alert-{{ category if category != 'error' else 'danger' }} alert-dismissible fade show">
+                        {{ message }}
+                        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                    </div>
+                {% endfor %}
+            {% endif %}
+        {% endwith %}
+    </div>
+
+    <!-- Main Content -->
+    <main class="container my-4">
+        {% block content %}{% endblock %}
+    </main>
+
+    <!-- Footer -->
+    <footer class="bg-dark text-white py-4 mt-5">
+        <div class="container">
+            <div class="row">
+                <div class="col-md-6">
+                    <h5><i class="fas fa-seedling"></i> {{ g.translate('Crop Prediction System') }}</h5>
+                    <p>{{ g.translate('AI-powered crop recommendation for farmers worldwide') }}</p>
+                    <p>
+                        <i class="fas fa-globe"></i> 
+                        {{ g.translate('Available in') }} {{ g.languages|length }} {{ g.translate('languages') }}
+                    </p>
+                </div>
+                <div class="col-md-6 text-md-end">
+                    <p>&copy; 2025 CropPredict. {{ g.translate('All rights reserved') }}.</p>
+                    <p><i class="fas fa-envelope"></i> {{ g.translate('Contact') }}: info@croppredict.com</p>
+                    <div class="mt-2">
+                        <small>
+                            <i class="fas fa-language"></i> 
+                            {{ g.translate('Current language') }}: {{ g.languages[g.current_lang] }}
+                        </small>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Scripts -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="{{ url_for('static', filename='js/script.js') }}"></script>
+    {% block scripts %}{% endblock %}
+</body>
+</html>

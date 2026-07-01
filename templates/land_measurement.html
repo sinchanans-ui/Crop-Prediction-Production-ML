@@ -1,0 +1,997 @@
+{% extends "base.html" %}
+
+{% block title %}Land Measurement & Analysis - Crop Prediction System{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+    <h1 class="mb-4">Land Measurement & Analysis</h1>
+    
+    <div class="row">
+        <!-- Manual Measurement Card -->
+        <div class="col-md-6">
+            <div class="card shadow">
+                <div class="card-header bg-primary text-white">
+                    <h5 class="mb-0">Manual Measurement</h5>
+                </div>
+                <div class="card-body">
+                    <p class="text-muted mb-3">
+                        Enter land dimensions and soil parameters for comprehensive analysis and recommendations.
+                    </p>
+                    
+                    <form method="POST" action="{{ url_for('land_measurement') }}">
+                        <div class="row">
+                            <div class="col-md-6">
+                                <div class="mb-3">
+                                    <label for="length" class="form-label">Length</label>
+                                    <input type="number" step="0.01" class="form-control" 
+                                           id="length" name="length" required placeholder="e.g., 100">
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="mb-3">
+                                    <label for="width" class="form-label">Width</label>
+                                    <input type="number" step="0.01" class="form-control" 
+                                           id="width" name="width" required placeholder="e.g., 50">
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="mb-3">
+                            <label for="unit" class="form-label">Unit</label>
+                            <select class="form-select" id="unit" name="unit">
+                                <option value="meters">Meters</option>
+                                <option value="feet">Feet</option>
+                                <option value="yards">Yards</option>
+                                <option value="acres">Acres</option>
+                                <option value="hectares">Hectares</option>
+                            </select>
+                        </div>
+                        
+                        <hr>
+                        <h5 class="mb-3">Soil Parameters</h5>
+                        
+                        <div class="row">
+                            <div class="col-md-4">
+                                <div class="mb-3">
+                                    <label for="ph" class="form-label">pH Level</label>
+                                    <input type="number" step="0.1" min="0" max="14" 
+                                           class="form-control" id="ph" name="ph" value="7" placeholder="6.5-7.5">
+                                    <small class="text-muted">Optimal: 6.5-7.5</small>
+                                </div>
+                            </div>
+                            <div class="col-md-4">
+                                <div class="mb-3">
+                                    <label for="nitrogen" class="form-label">Nitrogen (ppm)</label>
+                                    <input type="number" class="form-control" 
+                                           id="nitrogen" name="nitrogen" value="50" placeholder="50+ ppm">
+                                </div>
+                            </div>
+                            <div class="col-md-4">
+                                <div class="mb-3">
+                                    <label for="phosphorus" class="form-label">Phosphorus (ppm)</label>
+                                    <input type="number" class="form-control" 
+                                           id="phosphorus" name="phosphorus" value="30" placeholder="30+ ppm">
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="row">
+                            <div class="col-md-4">
+                                <div class="mb-3">
+                                    <label for="potassium" class="form-label">Potassium (ppm)</label>
+                                    <input type="number" class="form-control" 
+                                           id="potassium" name="potassium" value="20" placeholder="20+ ppm">
+                                </div>
+                            </div>
+                            <div class="col-md-4">
+                                <div class="mb-3">
+                                    <label for="organic_matter" class="form-label">Organic Matter (%%)</label>
+                                    <input type="number" step="0.1" class="form-control" 
+                                           id="organic_matter" name="organic_matter" value="2" placeholder="2+ %">
+                                </div>
+                            </div>
+                            <div class="col-md-4">
+                                <div class="mb-3">
+                                    <label for="moisture" class="form-label">Moisture (%)</label>
+                                    <input type="number" step="0.1" class="form-control" 
+                                           id="moisture" name="moisture" value="25" placeholder="20-40%">
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <hr>
+                        <h5 class="mb-3">Climate & Crop Info</h5>
+                        
+                        <div class="row">
+                            <div class="col-md-6">
+                                <div class="mb-3">
+                                    <label for="crop_type" class="form-label">Planned Crop</label>
+                                    <select class="form-select" id="crop_type" name="crop_type">
+                                        <option value="Wheat">Wheat</option>
+                                        <option value="Rice">Rice</option>
+                                        <option value="Maize">Maize</option>
+                                        <option value="Tomato">Tomato</option>
+                                        <option value="Potato">Potato</option>
+                                        <option value="Cotton">Cotton</option>
+                                        <option value="Sugarcane">Sugarcane</option>
+                                        <option value="Soybean">Soybean</option>
+                                    </select>
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="mb-3">
+                                    <label for="rainfall" class="form-label">Annual Rainfall (mm)</label>
+                                    <input type="number" class="form-control" 
+                                           id="rainfall" name="rainfall" value="500" placeholder="e.g., 500 mm">
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="mb-3">
+                            <label for="temperature" class="form-label">Average Temperature (°C)</label>
+                            <input type="number" step="0.1" class="form-control" 
+                                   id="temperature" name="temperature" value="25" placeholder="e.g., 25°C">
+                        </div>
+                        
+                        <button type="submit" class="btn btn-primary btn-lg w-100">
+                            <i class="fas fa-calculator me-2"></i> Analyze Land
+                        </button>
+                    </form>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Advanced Measurement Tools -->
+        <div class="col-md-6">
+            <!-- Measurement Methods -->
+            <div class="card shadow mb-4">
+                <div class="card-header bg-success text-white">
+                    <h5 class="mb-0"><i class="fas fa-ruler-combined me-2"></i>Advanced Measurement Tools</h5>
+                </div>
+                <div class="card-body">
+                    <p class="text-muted mb-3">
+                        Select your measurement method for accurate land area calculation.
+                    </p>
+                    
+                    <div class="row text-center mb-4">
+                        <div class="col-md-4">
+                            <div class="card h-100 border-primary" onclick="selectMethod('manual')" style="cursor: pointer;">
+                                <div class="card-body">
+                                    <i class="fas fa-edit fa-3x text-primary mb-3"></i>
+                                    <h5>Manual Input</h5>
+                                    <p class="text-muted">Enter dimensions manually</p>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-4">
+                            <div class="card h-100 border-success" onclick="selectMethod('shape')" style="cursor: pointer;">
+                                <div class="card-body">
+                                    <i class="fas fa-shapes fa-3x text-success mb-3"></i>
+                                    <h5>Shape Based</h5>
+                                    <p class="text-muted">Calculate by shape type</p>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-4">
+                            <div class="card h-100 border-warning" onclick="selectMethod('gps')" style="cursor: pointer;">
+                                <div class="card-body">
+                                    <i class="fas fa-map-marker-alt fa-3x text-warning mb-3"></i>
+                                    <h5>GPS Coordinates</h5>
+                                    <p class="text-muted">Use GPS coordinates</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Manual Input Form -->
+                    <div id="manualForm" style="display: none;">
+                        <h5 class="border-bottom pb-2 mb-3">Advanced Manual Measurement</h5>
+                        <form id="manualMeasurementForm">
+                            <div class="row">
+                                <div class="col-md-6 mb-3">
+                                    <label class="form-label">Length</label>
+                                    <div class="input-group">
+                                        <input type="number" class="form-control" id="length2" min="0" step="0.01" placeholder="Enter length">
+                                        <select class="form-select" id="lengthUnit">
+                                            <option value="meters">Meters</option>
+                                            <option value="feet">Feet</option>
+                                            <option value="yards">Yards</option>
+                                            <option value="acres">Acres</option>
+                                        </select>
+                                    </div>
+                                </div>
+                                <div class="col-md-6 mb-3">
+                                    <label class="form-label">Width</label>
+                                    <div class="input-group">
+                                        <input type="number" class="form-control" id="width2" min="0" step="0.01" placeholder="Enter width">
+                                        <select class="form-select" id="widthUnit">
+                                            <option value="meters">Meters</option>
+                                            <option value="feet">Feet</option>
+                                            <option value="yards">Yards</option>
+                                            <option value="acres">Acres</option>
+                                        </select>
+                                    </div>
+                                </div>
+                            </div>
+                            <button type="button" class="btn btn-primary" onclick="calculateArea()">
+                                <i class="fas fa-calculator me-2"></i>Calculate Area
+                            </button>
+                        </form>
+                        
+                        <div id="manualResult" class="mt-3" style="display: none;">
+                            <div class="alert alert-success">
+                                <h5>Calculation Results</h5>
+                                <p id="areaResult"></p>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Shape Based Form -->
+                    <div id="shapeForm" style="display: none;">
+                        <h5 class="border-bottom pb-2 mb-3">Shape Based Calculation</h5>
+                        <form id="shapeMeasurementForm">
+                            <div class="mb-3">
+                                <label class="form-label">Select Shape</label>
+                                <select class="form-select" id="shapeType" onchange="showShapeFields()">
+                                    <option value="rectangle">Rectangle</option>
+                                    <option value="triangle">Triangle</option>
+                                    <option value="circle">Circle</option>
+                                    <option value="trapezoid">Trapezoid</option>
+                                </select>
+                            </div>
+                            
+                            <div id="rectangleFields">
+                                <div class="row">
+                                    <div class="col-md-6 mb-3">
+                                        <label class="form-label">Length</label>
+                                        <input type="number" class="form-control" id="rectLength" min="0" step="0.01">
+                                    </div>
+                                    <div class="col-md-6 mb-3">
+                                        <label class="form-label">Width</label>
+                                        <input type="number" class="form-control" id="rectWidth" min="0" step="0.01">
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <div id="triangleFields" style="display: none;">
+                                <div class="row">
+                                    <div class="col-md-4 mb-3">
+                                        <label class="form-label">Base</label>
+                                        <input type="number" class="form-control" id="triangleBase" min="0" step="0.01">
+                                    </div>
+                                    <div class="col-md-4 mb-3">
+                                        <label class="form-label">Height</label>
+                                        <input type="number" class="form-control" id="triangleHeight" min="0" step="0.01">
+                                    </div>
+                                    <div class="col-md-4 mb-3">
+                                        <label class="form-label">Side</label>
+                                        <input type="number" class="form-control" id="triangleSide" min="0" step="0.01">
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <div id="circleFields" style="display: none;">
+                                <div class="row">
+                                    <div class="col-md-6 mb-3">
+                                        <label class="form-label">Radius</label>
+                                        <input type="number" class="form-control" id="circleRadius" min="0" step="0.01">
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <div id="trapezoidFields" style="display: none;">
+                                <div class="row">
+                                    <div class="col-md-3 mb-3">
+                                        <label class="form-label">Base 1</label>
+                                        <input type="number" class="form-control" id="trapBase1" min="0" step="0.01">
+                                    </div>
+                                    <div class="col-md-3 mb-3">
+                                        <label class="form-label">Base 2</label>
+                                        <input type="number" class="form-control" id="trapBase2" min="0" step="0.01">
+                                    </div>
+                                    <div class="col-md-3 mb-3">
+                                        <label class="form-label">Height</label>
+                                        <input type="number" class="form-control" id="trapHeight" min="0" step="0.01">
+                                    </div>
+                                    <div class="col-md-3 mb-3">
+                                        <label class="form-label">Side</label>
+                                        <input type="number" class="form-control" id="trapSide" min="0" step="0.01">
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <div class="mb-3">
+                                <label class="form-label">Unit</label>
+                                <select class="form-select" id="shapeUnit">
+                                    <option value="meters">Meters</option>
+                                    <option value="feet">Feet</option>
+                                </select>
+                            </div>
+                            
+                            <button type="button" class="btn btn-primary" onclick="calculateShapeArea()">
+                                <i class="fas fa-calculator me-2"></i>Calculate Area
+                            </button>
+                        </form>
+                        
+                        <div id="shapeResult" class="mt-3" style="display: none;">
+                            <div class="alert alert-success">
+                                <h5>Shape Calculation Results</h5>
+                                <p id="shapeAreaResult"></p>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- GPS Form -->
+                    <div id="gpsForm" style="display: none;">
+                        <h5 class="border-bottom pb-2 mb-3">GPS Coordinate Measurement</h5>
+                        <div class="alert alert-info">
+                            <i class="fas fa-info-circle me-2"></i>
+                            This feature requires GPS access. Click "Get Location" to use your current location.
+                        </div>
+                        
+                        <div id="map" style="height: 250px; background-color: #f0f0f0; border-radius: 5px; margin-bottom: 15px;">
+                            <div class="text-center py-5">
+                                <p class="text-muted">Map will load here</p>
+                                <button class="btn btn-outline-primary" id="loadMapBtn">
+                                    <i class="fas fa-map me-2"></i> Load Map
+                                </button>
+                            </div>
+                        </div>
+                        
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                <label class="form-label">Latitude 1</label>
+                                <input type="text" class="form-control" id="lat1" placeholder="e.g., 28.6139">
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <label class="form-label">Longitude 1</label>
+                                <input type="text" class="form-control" id="lon1" placeholder="e.g., 77.2090">
+                            </div>
+                        </div>
+                        
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                <label class="form-label">Latitude 2</label>
+                                <input type="text" class="form-control" id="lat2" placeholder="e.g., 28.6140">
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <label class="form-label">Longitude 2</label>
+                                <input type="text" class="form-control" id="lon2" placeholder="e.g., 77.2091">
+                            </div>
+                        </div>
+                        
+                        <div class="d-flex gap-2">
+                            <button type="button" class="btn btn-success" onclick="getCurrentLocation()">
+                                <i class="fas fa-location-arrow me-2"></i>Get Current Location
+                            </button>
+                            <button type="button" class="btn btn-primary" onclick="calculateGPSArea()">
+                                <i class="fas fa-calculator me-2"></i>Calculate Area
+                            </button>
+                        </div>
+                        
+                        <div id="gpsResult" class="mt-3" style="display: none;">
+                            <div class="alert alert-success">
+                                <h5>GPS Calculation Results</h5>
+                                <p id="gpsAreaResult"></p>
+                                <p id="locationInfo"></p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Quick Tools Card -->
+            <div class="card shadow">
+                <div class="card-header bg-info text-white">
+                    <h5 class="mb-0">Quick Tools</h5>
+                </div>
+                <div class="card-body">
+                    <div class="d-grid gap-2">
+                        <button class="btn btn-outline-info" data-bs-toggle="modal" 
+                                data-bs-target="#soilHealthModal">
+                            <i class="fas fa-droplet me-2"></i> Soil Health Calculator
+                        </button>
+                        <button class="btn btn-outline-info" data-bs-toggle="modal" 
+                                data-bs-target="#irrigationModal">
+                            <i class="fas fa-water me-2"></i> Irrigation Calculator
+                        </button>
+                        <button class="btn btn-outline-info" data-bs-toggle="modal" 
+                                data-bs-target="#conversionModal">
+                            <i class="fas fa-arrow-left-right me-2"></i> Unit Converter
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Recommendations Section -->
+    <div id="recommendations" class="mt-4" style="display: none;">
+        <div class="card shadow border-warning">
+            <div class="card-header bg-warning text-dark">
+                <h5 class="mb-0"><i class="fas fa-lightbulb me-2"></i>Land Use Recommendations</h5>
+            </div>
+            <div class="card-body">
+                <div id="recommendationContent">
+                    <!-- Recommendations will be loaded here -->
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Conversion Table -->
+    <div class="card shadow mt-4">
+        <div class="card-header">
+            <h5 class="mb-0"><i class="fas fa-exchange-alt me-2"></i>Area Conversion Table</h5>
+        </div>
+        <div class="card-body">
+            <div class="table-responsive">
+                <table class="table table-bordered">
+                    <thead class="table-light">
+                        <tr>
+                            <th>Unit</th>
+                            <th>Square Meters</th>
+                            <th>Square Feet</th>
+                            <th>Acres</th>
+                            <th>Hectares</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td>1 Acre</td>
+                            <td>4046.86</td>
+                            <td>43560</td>
+                            <td>1</td>
+                            <td>0.4047</td>
+                        </tr>
+                        <tr>
+                            <td>1 Hectare</td>
+                            <td>10000</td>
+                            <td>107639</td>
+                            <td>2.4711</td>
+                            <td>1</td>
+                        </tr>
+                        <tr>
+                            <td>1 Sq. Meter</td>
+                            <td>1</td>
+                            <td>10.7639</td>
+                            <td>0.000247</td>
+                            <td>0.0001</td>
+                        </tr>
+                        <tr>
+                            <td>1 Sq. Feet</td>
+                            <td>0.0929</td>
+                            <td>1</td>
+                            <td>0.000023</td>
+                            <td>0.000009</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Modals -->
+<div class="modal fade" id="soilHealthModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">Soil Health Calculator</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <form id="soilHealthForm">
+                    <div class="mb-3">
+                        <label class="form-label">pH Level</label>
+                        <input type="number" class="form-control" id="soilPh" min="0" max="14" step="0.1" value="7">
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Nitrogen (ppm)</label>
+                        <input type="number" class="form-control" id="soilNitrogen" value="50">
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Organic Matter (%)</label>
+                        <input type="number" class="form-control" id="soilOrganic" step="0.1" value="2">
+                    </div>
+                    <button type="button" class="btn btn-primary" onclick="calculateSoilHealth()">
+                        Calculate Soil Health
+                    </button>
+                </form>
+                <div id="soilHealthResult" class="mt-3" style="display: none;"></div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="modal fade" id="irrigationModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">Irrigation Calculator</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <form id="irrigationForm">
+                    <div class="mb-3">
+                        <label class="form-label">Crop Type</label>
+                        <select class="form-select" id="irrigationCrop">
+                            <option value="wheat">Wheat</option>
+                            <option value="rice">Rice</option>
+                            <option value="maize">Maize</option>
+                            <option value="cotton">Cotton</option>
+                        </select>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Area (hectares)</label>
+                        <input type="number" class="form-control" id="irrigationArea" min="0.1" step="0.1" value="1">
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Season</label>
+                        <select class="form-select" id="irrigationSeason">
+                            <option value="summer">Summer</option>
+                            <option value="winter">Winter</option>
+                            <option value="monsoon">Monsoon</option>
+                        </select>
+                    </div>
+                    <button type="button" class="btn btn-primary" onclick="calculateIrrigation()">
+                        Calculate Water Needs
+                    </button>
+                </form>
+                <div id="irrigationResult" class="mt-3" style="display: none;"></div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="modal fade" id="conversionModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">Unit Converter</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <div class="row">
+                    <div class="col-md-5">
+                        <input type="number" class="form-control" id="convertValue" value="1">
+                    </div>
+                    <div class="col-md-3">
+                        <select class="form-select" id="convertFrom">
+                            <option value="hectare">Hectare</option>
+                            <option value="acre">Acre</option>
+                            <option value="sqmeter">Sq. Meter</option>
+                            <option value="sqfeet">Sq. Feet</option>
+                        </select>
+                    </div>
+                    <div class="col-md-1 text-center">
+                        <i class="fas fa-arrow-right mt-2"></i>
+                    </div>
+                    <div class="col-md-3">
+                        <select class="form-select" id="convertTo">
+                            <option value="acre">Acre</option>
+                            <option value="hectare">Hectare</option>
+                            <option value="sqmeter">Sq. Meter</option>
+                            <option value="sqfeet">Sq. Feet</option>
+                        </select>
+                    </div>
+                </div>
+                <button type="button" class="btn btn-primary mt-3 w-100" onclick="convertUnits()">
+                    Convert
+                </button>
+                <div id="conversionResult" class="mt-3 text-center" style="display: none;">
+                    <h4 id="convertedValue"></h4>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+let selectedMethod = '';
+
+function selectMethod(method) {
+    selectedMethod = method;
+    
+    // Hide all forms
+    document.getElementById('manualForm').style.display = 'none';
+    document.getElementById('shapeForm').style.display = 'none';
+    document.getElementById('gpsForm').style.display = 'none';
+    
+    // Remove active class from all cards
+    document.querySelectorAll('.card').forEach(card => {
+        card.classList.remove('border-3');
+        card.classList.remove('border-primary');
+        card.classList.remove('border-success');
+        card.classList.remove('border-warning');
+    });
+    
+    // Show selected form and add border
+    if (method === 'manual') {
+        document.getElementById('manualForm').style.display = 'block';
+        document.querySelectorAll('.card')[2].classList.add('border-3', 'border-primary');
+    } else if (method === 'shape') {
+        document.getElementById('shapeForm').style.display = 'block';
+        document.querySelectorAll('.card')[3].classList.add('border-3', 'border-success');
+        showShapeFields();
+    } else if (method === 'gps') {
+        document.getElementById('gpsForm').style.display = 'block';
+        document.querySelectorAll('.card')[4].classList.add('border-3', 'border-warning');
+    }
+    
+    // Hide recommendations
+    document.getElementById('recommendations').style.display = 'none';
+}
+
+function showShapeFields() {
+    const shape = document.getElementById('shapeType').value;
+    
+    // Hide all shape fields
+    document.getElementById('rectangleFields').style.display = 'none';
+    document.getElementById('triangleFields').style.display = 'none';
+    document.getElementById('circleFields').style.display = 'none';
+    document.getElementById('trapezoidFields').style.display = 'none';
+    
+    // Show selected shape fields
+    if (shape === 'rectangle') {
+        document.getElementById('rectangleFields').style.display = 'block';
+    } else if (shape === 'triangle') {
+        document.getElementById('triangleFields').style.display = 'block';
+    } else if (shape === 'circle') {
+        document.getElementById('circleFields').style.display = 'block';
+    } else if (shape === 'trapezoid') {
+        document.getElementById('trapezoidFields').style.display = 'block';
+    }
+}
+
+function calculateArea() {
+    const length = parseFloat(document.getElementById('length2').value);
+    const width = parseFloat(document.getElementById('width2').value);
+    const lengthUnit = document.getElementById('lengthUnit').value;
+    const widthUnit = document.getElementById('widthUnit').value;
+    
+    if (!length || !width) {
+        alert('Please enter both length and width');
+        return;
+    }
+    
+    // Convert to meters first
+    let lengthMeters = convertToMeters(length, lengthUnit);
+    let widthMeters = convertToMeters(width, widthUnit);
+    
+    // Calculate area in square meters
+    const areaSqMeters = lengthMeters * widthMeters;
+    
+    // Convert to other units
+    const areaSqFeet = areaSqMeters * 10.7639;
+    const areaAcres = areaSqMeters / 4046.86;
+    const areaHectares = areaSqMeters / 10000;
+    
+    // Display results
+    document.getElementById('areaResult').innerHTML = `
+        <strong>Calculated Area:</strong><br>
+        ${areaSqMeters.toFixed(2)} square meters<br>
+        ${areaSqFeet.toFixed(2)} square feet<br>
+        ${areaAcres.toFixed(4)} acres<br>
+        ${areaHectares.toFixed(4)} hectares
+    `;
+    
+    document.getElementById('manualResult').style.display = 'block';
+    
+    // Generate recommendations
+    generateRecommendations(areaHectares);
+}
+
+function convertToMeters(value, unit) {
+    switch(unit) {
+        case 'meters':
+            return value;
+        case 'feet':
+            return value * 0.3048;
+        case 'yards':
+            return value * 0.9144;
+        case 'acres':
+            return Math.sqrt(value * 4046.86);
+        default:
+            return value;
+    }
+}
+
+function calculateShapeArea() {
+    const shape = document.getElementById('shapeType').value;
+    const unit = document.getElementById('shapeUnit').value;
+    let area = 0;
+    
+    if (shape === 'rectangle') {
+        const length = parseFloat(document.getElementById('rectLength').value);
+        const width = parseFloat(document.getElementById('rectWidth').value);
+        area = length * width;
+    } else if (shape === 'triangle') {
+        const base = parseFloat(document.getElementById('triangleBase').value);
+        const height = parseFloat(document.getElementById('triangleHeight').value);
+        area = 0.5 * base * height;
+    } else if (shape === 'circle') {
+        const radius = parseFloat(document.getElementById('circleRadius').value);
+        area = Math.PI * radius * radius;
+    } else if (shape === 'trapezoid') {
+        const base1 = parseFloat(document.getElementById('trapBase1').value);
+        const base2 = parseFloat(document.getElementById('trapBase2').value);
+        const height = parseFloat(document.getElementById('trapHeight').value);
+        area = 0.5 * (base1 + base2) * height;
+    }
+    
+    // Convert to square meters if needed
+    if (unit === 'feet') {
+        area = area * 0.092903;
+    }
+    
+    // Calculate other units
+    const areaSqMeters = area;
+    const areaSqFeet = areaSqMeters * 10.7639;
+    const areaAcres = areaSqMeters / 4046.86;
+    const areaHectares = areaSqMeters / 10000;
+    
+    // Display results
+    document.getElementById('shapeAreaResult').innerHTML = `
+        <strong>${shape.charAt(0).toUpperCase() + shape.slice(1)} Area:</strong><br>
+        ${areaSqMeters.toFixed(2)} square meters<br>
+        ${areaSqFeet.toFixed(2)} square feet<br>
+        ${areaAcres.toFixed(4)} acres<br>
+        ${areaHectares.toFixed(4)} hectares
+    `;
+    
+    document.getElementById('shapeResult').style.display = 'block';
+    
+    // Generate recommendations
+    generateRecommendations(areaHectares);
+}
+
+function getCurrentLocation() {
+    if (navigator.geolocation) {
+        navigator.geolocation.getCurrentPosition(
+            (position) => {
+                document.getElementById('lat1').value = position.coords.latitude.toFixed(6);
+                document.getElementById('lon1').value = position.coords.longitude.toFixed(6);
+                
+                // Auto-fill second point (slightly offset)
+                document.getElementById('lat2').value = (position.coords.latitude + 0.0001).toFixed(6);
+                document.getElementById('lon2').value = (position.coords.longitude + 0.0001).toFixed(6);
+                
+                showNotification('Location obtained successfully!', 'success');
+            },
+            (error) => {
+                showNotification('Error getting location: ' + error.message, 'danger');
+            }
+        );
+    } else {
+        showNotification('Geolocation is not supported by this browser.', 'warning');
+    }
+}
+
+function calculateGPSArea() {
+    const lat1 = parseFloat(document.getElementById('lat1').value);
+    const lon1 = parseFloat(document.getElementById('lon1').value);
+    const lat2 = parseFloat(document.getElementById('lat2').value);
+    const lon2 = parseFloat(document.getElementById('lon2').value);
+    
+    if (!lat1 || !lon1 || !lat2 || !lon2) {
+        alert('Please enter all GPS coordinates');
+        return;
+    }
+    
+    // Calculate distance using Haversine formula
+    const R = 6371000;
+    const dLat = (lat2 - lat1) * Math.PI / 180;
+    const dLon = (lon2 - lon1) * Math.PI / 180;
+    const a = Math.sin(dLat/2) * Math.sin(dLat/2) +
+              Math.cos(lat1 * Math.PI / 180) * Math.cos(lat2 * Math.PI / 180) *
+              Math.sin(dLon/2) * Math.sin(dLon/2);
+    const c = 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1-a));
+    const distance = R * c;
+    
+    // Calculate area (assuming square area for simplicity)
+    const areaSqMeters = distance * distance;
+    const areaSqFeet = areaSqMeters * 10.7639;
+    const areaAcres = areaSqMeters / 4046.86;
+    const areaHectares = areaSqMeters / 10000;
+    
+    // Display results
+    document.getElementById('gpsAreaResult').innerHTML = `
+        <strong>Calculated Area:</strong><br>
+        ${areaSqMeters.toFixed(2)} square meters<br>
+        ${areaSqFeet.toFixed(2)} square feet<br>
+        ${areaAcres.toFixed(4)} acres<br>
+        ${areaHectares.toFixed(4)} hectares
+    `;
+    
+    document.getElementById('locationInfo').innerHTML = `
+        <strong>Distance between points:</strong> ${distance.toFixed(2)} meters
+    `;
+    
+    document.getElementById('gpsResult').style.display = 'block';
+    
+    // Generate recommendations
+    generateRecommendations(areaHectares);
+}
+
+function generateRecommendations(areaHectares) {
+    let recommendations = '';
+    
+    if (areaHectares < 0.1) {
+        recommendations = `
+            <h6>Small Plot (${areaHectares.toFixed(2)} hectares)</h6>
+            <ul>
+                <li><strong>Vegetable Farming:</strong> Tomatoes, peppers, leafy greens</li>
+                <li><strong>High-Value Crops:</strong> Herbs, strawberries, flowers</li>
+                <li><strong>Vertical Farming:</strong> Maximize space with vertical structures</li>
+                <li><strong>Greenhouse:</strong> Consider protected cultivation</li>
+            </ul>
+        `;
+    } else if (areaHectares < 1) {
+        recommendations = `
+            <h6>Medium Plot (${areaHectares.toFixed(2)} hectares)</h6>
+            <ul>
+                <li><strong>Mixed Farming:</strong> Combine crops and small livestock</li>
+                <li><strong>Orchards:</strong> Fruit trees with intercropping</li>
+                <li><strong>Cash Crops:</strong> Cotton, sugarcane, oilseeds</li>
+                <li><strong>Drip Irrigation:</strong> Efficient water management</li>
+            </ul>
+        `;
+    } else if (areaHectares < 5) {
+        recommendations = `
+            <h6>Large Plot (${areaHectares.toFixed(2)} hectares)</h6>
+            <ul>
+                <li><strong>Cereal Crops:</strong> Wheat, rice, maize</li>
+                <li><strong>Mechanization:</strong> Use farm machinery for efficiency</li>
+                <li><strong>Crop Rotation:</strong> Implement sustainable rotation systems</li>
+                <li><strong>Water Management:</strong> Consider irrigation systems</li>
+            </ul>
+        `;
+    } else {
+        recommendations = `
+            <h6>Very Large Plot (${areaHectares.toFixed(2)} hectares)</h6>
+            <ul>
+                <li><strong>Commercial Farming:</strong> Large-scale crop production</li>
+                <li><strong>Multiple Enterprises:</strong> Combine crops, livestock, processing</li>
+                <li><strong>Precision Agriculture:</strong> Use GPS and sensor technology</li>
+                <li><strong>Contract Farming:</strong> Consider supply agreements</li>
+            </ul>
+        `;
+    }
+    
+    recommendations += `
+        <div class="alert alert-info mt-3">
+            <i class="fas fa-tractor me-2"></i>
+            <strong>Equipment Needed:</strong> Based on your plot size, consider ${getEquipment(areaHectares)}
+        </div>
+    `;
+    
+    document.getElementById('recommendationContent').innerHTML = recommendations;
+    document.getElementById('recommendations').style.display = 'block';
+}
+
+function getEquipment(areaHectares) {
+    if (areaHectares < 0.5) return "hand tools and small power tools";
+    if (areaHectares < 2) return "a small tractor or power tiller";
+    if (areaHectares < 10) return "medium-sized farm equipment";
+    return "large-scale agricultural machinery";
+}
+
+// Modal functions
+function calculateSoilHealth() {
+    const ph = parseFloat(document.getElementById('soilPh').value);
+    const nitrogen = parseFloat(document.getElementById('soilNitrogen').value);
+    const organic = parseFloat(document.getElementById('soilOrganic').value);
+    
+    let score = 0;
+    if (ph >= 6.0 && ph <= 7.5) score += 40;
+    else if (ph >= 5.5 && ph <= 8.0) score += 20;
+    
+    if (nitrogen >= 40) score += 30;
+    else if (nitrogen >= 20) score += 15;
+    
+    if (organic >= 2) score += 30;
+    else if (organic >= 1) score += 15;
+    
+    let healthLevel = '';
+    if (score >= 80) healthLevel = 'Excellent';
+    else if (score >= 60) healthLevel = 'Good';
+    else if (score >= 40) healthLevel = 'Fair';
+    else healthLevel = 'Poor';
+    
+    document.getElementById('soilHealthResult').innerHTML = `
+        <div class="alert alert-success">
+            <h6>Soil Health Score: ${score}/100</h6>
+            <p><strong>Health Level:</strong> ${healthLevel}</p>
+            <p><strong>Recommendations:</strong> ${score < 60 ? 'Consider adding organic matter and balanced fertilizers' : 'Your soil is in good condition'}</p>
+        </div>
+    `;
+    document.getElementById('soilHealthResult').style.display = 'block';
+}
+
+function calculateIrrigation() {
+    const crop = document.getElementById('irrigationCrop').value;
+    const area = parseFloat(document.getElementById('irrigationArea').value);
+    const season = document.getElementById('irrigationSeason').value;
+    
+    // Water requirements in mm/day by crop
+    const cropWater = {
+        'wheat': { summer: 6, winter: 4, monsoon: 3 },
+        'rice': { summer: 8, winter: 5, monsoon: 4 },
+        'maize': { summer: 7, winter: 4, monsoon: 3 },
+        'cotton': { summer: 8, winter: 5, monsoon: 4 }
+    };
+    
+    const waterReq = cropWater[crop][season];
+    const dailyWater = waterReq * area * 10; // Convert to cubic meters (1 mm = 10 m³/ha)
+    const monthlyWater = dailyWater * 30;
+    
+    document.getElementById('irrigationResult').innerHTML = `
+        <div class="alert alert-info">
+            <h6>Irrigation Requirements for ${crop}</h6>
+            <p><strong>Season:</strong> ${season}</p>
+            <p><strong>Daily Water Need:</strong> ${dailyWater.toFixed(2)} m³/day</p>
+            <p><strong>Monthly Water Need:</strong> ${monthlyWater.toFixed(2)} m³/month</p>
+            <p><strong>Recommendation:</strong> Plan irrigation schedule based on these needs</p>
+        </div>
+    `;
+    document.getElementById('irrigationResult').style.display = 'block';
+}
+
+function convertUnits() {
+    const value = parseFloat(document.getElementById('convertValue').value);
+    const from = document.getElementById('convertFrom').value;
+    const to = document.getElementById('convertTo').value;
+    
+    // Conversion factors to square meters
+    const toSqMeters = {
+        'hectare': value * 10000,
+        'acre': value * 4046.86,
+        'sqmeter': value,
+        'sqfeet': value * 0.092903
+    };
+    
+    // Convert from square meters to target unit
+    const sqMeters = toSqMeters[from];
+    let result = 0;
+    
+    switch(to) {
+        case 'hectare': result = sqMeters / 10000; break;
+        case 'acre': result = sqMeters / 4046.86; break;
+        case 'sqmeter': result = sqMeters; break;
+        case 'sqfeet': result = sqMeters / 0.092903; break;
+    }
+    
+    document.getElementById('convertedValue').textContent = `${value} ${from} = ${result.toFixed(4)} ${to}`;
+    document.getElementById('conversionResult').style.display = 'block';
+}
+
+function showNotification(message, type) {
+    const alertDiv = document.createElement('div');
+    alertDiv.className = `alert alert-${type} alert-dismissible fade show position-fixed top-0 end-0 m-3`;
+    alertDiv.style.zIndex = '1050';
+    alertDiv.innerHTML = `
+        ${message}
+        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    `;
+    document.body.appendChild(alertDiv);
+    
+    setTimeout(() => {
+        if (alertDiv.parentNode) {
+            alertDiv.remove();
+        }
+    }, 3000);
+}
+
+// Initialize
+document.addEventListener('DOMContentLoaded', function() {
+    // Default to manual method for advanced tools
+    selectMethod('manual');
+    
+    // Map button
+    document.getElementById('loadMapBtn').addEventListener('click', function() {
+        showNotification('Map integration would load here in production', 'info');
+    });
+});
+</script>
+{% endblock %}

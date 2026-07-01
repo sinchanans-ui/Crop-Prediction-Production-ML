@@ -1,0 +1,312 @@
+{% extends "base.html" %}
+
+{% block title %}Crop Price Information{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+    <div class="row mb-4">
+        <div class="col-12">
+            <h1 class="mb-3">{{ translate('Crop Price Information') }}</h1>
+            <nav aria-label="breadcrumb">
+                <ol class="breadcrumb">
+                    <li class="breadcrumb-item"><a href="{{ url_for('marketplace') }}">{{ translate('Marketplace') }}</a></li>
+                    <li class="breadcrumb-item active">{{ crop_name }} {{ translate('Prices') }}</li>
+                </ol>
+            </nav>
+        </div>
+    </div>
+    
+    <div class="row">
+        <!-- Price Overview -->
+        <div class="col-md-8">
+            <div class="card mb-4">
+                <div class="card-header bg-primary text-white">
+                    <h5 class="mb-0">{{ crop_name }} {{ translate('Price Overview') }}</h5>
+                </div>
+                <div class="card-body">
+                    <div class="row text-center">
+                        <div class="col-md-4 mb-3">
+                            <div class="card bg-light">
+                                <div class="card-body">
+                                    <h6 class="text-muted">{{ translate('Minimum Price') }}</h6>
+                                    <h3 class="text-danger">₹{{ price_data.min_price }}</h3>
+                                    <small class="text-muted">{{ translate('per') }} {{ price_data.unit }}</small>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-4 mb-3">
+                            <div class="card bg-light">
+                                <div class="card-body">
+                                    <h6 class="text-muted">{{ translate('Average Price') }}</h6>
+                                    <h3 class="text-primary">₹{{ price_data.avg_price }}</h3>
+                                    <small class="text-muted">{{ translate('per') }} {{ price_data.unit }}</small>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-4 mb-3">
+                            <div class="card bg-light">
+                                <div class="card-body">
+                                    <h6 class="text-muted">{{ translate('Maximum Price') }}</h6>
+                                    <h3 class="text-success">₹{{ price_data.max_price }}</h3>
+                                    <small class="text-muted">{{ translate('per') }} {{ price_data.unit }}</small>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    {% if location %}
+                    <div class="alert alert-info mt-3">
+                        <i class="bi bi-info-circle"></i> 
+                        {{ translate('Prices shown are for') }} {{ location }} {{ translate('region') }}.
+                        {{ translate('Prices may vary based on quality and market conditions.') }}
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+            
+            <!-- Price Trends -->
+            <div class="card mb-4">
+                <div class="card-header bg-info text-white">
+                    <h5 class="mb-0">{{ translate('Price Trends (Last 12 Months)') }}</h5>
+                </div>
+                <div class="card-body">
+                    <div class="table-responsive">
+                        <table class="table table-hover">
+                            <thead class="table-light">
+                                <tr>
+                                    <th>{{ translate('Month') }}</th>
+                                    <th>{{ translate('Price (₹)') }}</th>
+                                    <th>{{ translate('Demand') }}</th>
+                                    <th>{{ translate('Supply') }}</th>
+                                    <th>{{ translate('Trend') }}</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for trend in trends %}
+                                <tr>
+                                    <td>{{ trend.month }}</td>
+                                    <td><strong>₹{{ trend.price }}</strong></td>
+                                    <td>
+                                        {% if trend.demand == 'high' %}
+                                        <span class="badge bg-success">{{ translate('High') }}</span>
+                                        {% elif trend.demand == 'medium' %}
+                                        <span class="badge bg-warning">{{ translate('Medium') }}</span>
+                                        {% else %}
+                                        <span class="badge bg-danger">{{ translate('Low') }}</span>
+                                        {% endif %}
+                                    </td>
+                                    <td>
+                                        {% if trend.supply == 'high' %}
+                                        <span class="badge bg-success">{{ translate('High') }}</span>
+                                        {% elif trend.supply == 'medium' %}
+                                        <span class="badge bg-warning">{{ translate('Medium') }}</span>
+                                        {% else %}
+                                        <span class="badge bg-danger">{{ translate('Low') }}</span>
+                                        {% endif %}
+                                    </td>
+                                    <td>
+                                        {% if loop.index > 1 %}
+                                            {% set prev_price = trends[loop.index-2].price %}
+                                            {% set change = ((trend.price - prev_price) / prev_price * 100) %}
+                                            {% if change > 0 %}
+                                            <span class="text-success">↑ {{ "%.1f"|format(change) }}%</span>
+                                            {% elif change < 0 %}
+                                            <span class="text-danger">↓ {{ "%.1f"|format(change|abs) }}%</span>
+                                            {% else %}
+                                            <span class="text-muted">→ 0%</span>
+                                            {% endif %}
+                                        {% else %}
+                                        <span class="text-muted">-</span>
+                                        {% endif %}
+                                    </td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                    
+                    <!-- Trend Analysis -->
+                    <div class="mt-4">
+                        <h6>{{ translate('Market Analysis') }}</h6>
+                        <div class="row">
+                            <div class="col-md-6">
+                                <div class="card">
+                                    <div class="card-body">
+                                        <h6><i class="bi bi-arrow-up-circle text-success"></i> {{ translate('Best Selling Period') }}</h6>
+                                        <p>{{ translate('January to March') }}</p>
+                                        <small class="text-muted">{{ translate('Festival season and high demand') }}</small>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="card">
+                                    <div class="card-body">
+                                        <h6><i class="bi bi-arrow-down-circle text-danger"></i> {{ translate('Low Price Period') }}</h6>
+                                        <p>{{ translate('September to November') }}</p>
+                                        <small class="text-muted">{{ translate('Harvest season, high supply') }}</small>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Sidebar -->
+        <div class="col-md-4">
+            <!-- Crop Selector -->
+            <div class="card mb-4">
+                <div class="card-header">
+                    <h5 class="mb-0">{{ translate('Check Another Crop') }}</h5>
+                </div>
+                <div class="card-body">
+                    <form action="{{ url_for('crop_prices') }}" method="GET">
+                        <div class="mb-3">
+                            <label class="form-label">{{ translate('Select Crop') }}</label>
+                            <select class="form-select" name="crop">
+                                <option value="Wheat" {% if crop_name == 'Wheat' %}selected{% endif %}>{{ translate('Wheat') }}</option>
+                                <option value="Rice" {% if crop_name == 'Rice' %}selected{% endif %}>{{ translate('Rice') }}</option>
+                                <option value="Maize" {% if crop_name == 'Maize' %}selected{% endif %}>{{ translate('Maize') }}</option>
+                                <option value="Cotton" {% if crop_name == 'Cotton' %}selected{% endif %}>{{ translate('Cotton') }}</option>
+                                <option value="Sugarcane" {% if crop_name == 'Sugarcane' %}selected{% endif %}>{{ translate('Sugarcane') }}</option>
+                                <option value="Tomato" {% if crop_name == 'Tomato' %}selected{% endif %}>{{ translate('Tomato') }}</option>
+                                <option value="Potato" {% if crop_name == 'Potato' %}selected{% endif %}>{{ translate('Potato') }}</option>
+                                <option value="Soybean" {% if crop_name == 'Soybean' %}selected{% endif %}>{{ translate('Soybean') }}</option>
+                            </select>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">{{ translate('Location (Optional)') }}</label>
+                            <input type="text" class="form-control" name="location" 
+                                   value="{{ location }}" placeholder="{{ translate('e.g., Punjab, Maharashtra') }}">
+                        </div>
+                        <button type="submit" class="btn btn-primary w-100">
+                            <i class="bi bi-search"></i> {{ translate('Check Prices') }}
+                        </button>
+                    </form>
+                </div>
+            </div>
+            
+            <!-- Market Tips -->
+            <div class="card mb-4">
+                <div class="card-header bg-warning">
+                    <h5 class="mb-0 text-white">{{ translate('Market Tips') }}</h5>
+                </div>
+                <div class="card-body">
+                    <ul class="list-unstyled">
+                        <li class="mb-2">
+                            <i class="bi bi-lightbulb text-warning"></i>
+                            <strong>{{ translate('Sell Strategy:') }}</strong>
+                            {{ translate('Sell during high demand months for better prices') }}
+                        </li>
+                        <li class="mb-2">
+                            <i class="bi bi-lightbulb text-warning"></i>
+                            <strong>{{ translate('Storage:') }}</strong>
+                            {{ translate('Proper storage can help sell during off-season') }}
+                        </li>
+                        <li class="mb-2">
+                            <i class="bi bi-lightbulb text-warning"></i>
+                            <strong>{{ translate('Quality:') }}</strong>
+                            {{ translate('Higher quality crops fetch premium prices') }}
+                        </li>
+                        <li>
+                            <i class="bi bi-lightbulb text-warning"></i>
+                            <strong>{{ translate('Market Research:') }}</strong>
+                            {{ translate('Check prices in nearby markets before selling') }}
+                        </li>
+                    </ul>
+                </div>
+            </div>
+            
+            <!-- Price Alerts -->
+            <div class="card">
+                <div class="card-header bg-success text-white">
+                    <h5 class="mb-0">{{ translate('Price Alerts') }}</h5>
+                </div>
+                <div class="card-body">
+                    <p>{{ translate('Get notified when prices reach your target:') }}</p>
+                    <div class="input-group mb-3">
+                        <input type="number" class="form-control" placeholder="{{ translate('Target Price') }}">
+                        <button class="btn btn-success">{{ translate('Set Alert') }}</button>
+                    </div>
+                    <small class="text-muted">{{ translate('We\'ll notify you via email/SMS') }}</small>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Government MSP Information -->
+    <div class="row mt-4">
+        <div class="col-12">
+            <div class="card">
+                <div class="card-header bg-info text-white">
+                    <h5 class="mb-0">{{ translate('Government MSP Information') }}</h5>
+                </div>
+                <div class="card-body">
+                    <div class="table-responsive">
+                        <table class="table table-bordered">
+                            <thead>
+                                <tr>
+                                    <th>{{ translate('Crop') }}</th>
+                                    <th>{{ translate('MSP 2023-24 (₹/Quintal)') }}</th>
+                                    <th>{{ translate('MSP 2024-25 (₹/Quintal)') }}</th>
+                                    <th>{{ translate('Increase (%)') }}</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td>{{ translate('Wheat') }}</td>
+                                    <td>2,125</td>
+                                    <td>2,275</td>
+                                    <td class="text-success">7.1%</td>
+                                </tr>
+                                <tr>
+                                    <td>{{ translate('Rice') }}</td>
+                                    <td>2,040</td>
+                                    <td>2,203</td>
+                                    <td class="text-success">8.0%</td>
+                                </tr>
+                                <tr>
+                                    <td>{{ translate('Maize') }}</td>
+                                    <td>1,870</td>
+                                    <td>2,090</td>
+                                    <td class="text-success">11.8%</td>
+                                </tr>
+                                <tr>
+                                    <td>{{ translate('Cotton') }}</td>
+                                    <td>6,620</td>
+                                    <td>7,020</td>
+                                    <td class="text-success">6.0%</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                    <div class="alert alert-info mt-3">
+                        <i class="bi bi-info-circle"></i> 
+                        {{ translate('MSP = Minimum Support Price. Government guarantees this price for your produce.') }}
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Action Buttons -->
+    <div class="row mt-4">
+        <div class="col-12">
+            <div class="d-flex justify-content-between">
+                <a href="{{ url_for('marketplace') }}" class="btn btn-outline-primary">
+                    <i class="bi bi-arrow-left"></i> {{ translate('Back to Marketplace') }}
+                </a>
+                <div>
+                    <button class="btn btn-outline-success" onclick="window.print()">
+                        <i class="bi bi-printer"></i> {{ translate('Print Report') }}
+                    </button>
+                    <a href="{{ url_for('calculate_profitability') }}" class="btn btn-primary">
+                        <i class="bi bi-calculator"></i> {{ translate('Calculate Profitability') }}
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,35 @@
+<!-- templates/karnataka_results.html -->
+{% extends "base.html" %}
+
+{% block title %}Karnataka Recommendations{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+    <div class="card">
+        <div class="card-header bg-success text-white">
+            <h3><i class="fas fa-tractor"></i> Karnataka Crop Recommendations</h3>
+        </div>
+        <div class="card-body">
+            <h4>For {{ district }} District</h4>
+            <p><strong>Soil Type:</strong> {{ soil_type }}</p>
+            <p><strong>Season:</strong> {{ season }}</p>
+            <p><strong>Expected Rainfall:</strong> {{ rainfall }} mm</p>
+            
+            <hr>
+            
+            <h5 class="text-primary">Recommended Crops:</h5>
+            <ul class="list-group mb-3">
+                {% for crop in recommendations.suitable_crops %}
+                <li class="list-group-item">
+                    <i class="fas fa-seedling text-success"></i> {{ crop }}
+                </li>
+                {% endfor %}
+            </ul>
+            
+            <a href="{{ url_for('karnataka_advisor_page') }}" class="btn btn-primary">
+                <i class="fas fa-arrow-left"></i> Back to Advisor
+            </a>
+        </div>
+    </div>
+</div>
+{% endblock %}

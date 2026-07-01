@@ -1,0 +1,482 @@
+{% extends "base.html" %}
+
+{% block title %}{{ g.translate('Dashboard') }} - {{ g.translate('Crop Prediction System') }}{% endblock %}
+
+{% block content %}
+<div class="dashboard">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h2>
+            <i class="fas fa-tachometer-alt me-2"></i>
+            {{ g.translate('Dashboard') }}
+        </h2>
+        <div>
+            <span class="badge bg-info">
+                <i class="fas fa-language me-1"></i>
+                {{ g.languages[g.current_lang] }}
+            </span>
+        </div>
+    </div>
+    
+    <!-- Stats Cards -->
+    <div class="row mb-4">
+        <div class="col-xl-3 col-md-6 mb-4">
+            <div class="card text-white bg-primary h-100">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div>
+                            <h6 class="text-uppercase">{{ g.translate('Total Predictions') }}</h6>
+                            <h2 class="display-6 fw-bold">1,254</h2>
+                            <p class="mb-0">
+                                <i class="fas fa-arrow-up me-1"></i>
+                                {{ g.translate('This month') }}: 156
+                            </p>
+                        </div>
+                        <div class="icon-large">
+                            <i class="fas fa-chart-bar"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="col-xl-3 col-md-6 mb-4">
+            <div class="card text-white bg-success h-100">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div>
+                            <h6 class="text-uppercase">{{ g.translate('Top Crop') }}</h6>
+                            <h2 class="display-6 fw-bold">{{ g.translate('Rice') }}</h2>
+                            <p class="mb-0">
+                                <i class="fas fa-percentage me-1"></i>
+                                35% {{ g.translate('of predictions') }}
+                            </p>
+                        </div>
+                        <div class="icon-large">
+                            <i class="fas fa-seedling"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="col-xl-3 col-md-6 mb-4">
+            <div class="card text-white bg-warning h-100">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div>
+                            <h6 class="text-uppercase">{{ g.translate('Accuracy') }}</h6>
+                            <h2 class="display-6 fw-bold">92.5%</h2>
+                            <p class="mb-0">
+                                <i class="fas fa-bullseye me-1"></i>
+                                {{ g.translate('Model confidence') }}
+                            </p>
+                        </div>
+                        <div class="icon-large">
+                            <i class="fas fa-bullseye"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="col-xl-3 col-md-6 mb-4">
+            <div class="card text-white bg-info h-100">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div>
+                            <h6 class="text-uppercase">{{ g.translate('Active Users') }}</h6>
+                            <h2 class="display-6 fw-bold">48</h2>
+                            <p class="mb-0">
+                                <i class="fas fa-users me-1"></i>
+                                {{ g.translate('Last 30 days') }}
+                            </p>
+                        </div>
+                        <div class="icon-large">
+                            <i class="fas fa-users"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Charts -->
+    <div class="row mb-4">
+        <div class="col-lg-6 mb-4">
+            <div class="card shadow h-100">
+                <div class="card-header bg-success text-white">
+                    <h5 class="mb-0">
+                        <i class="fas fa-chart-pie me-2"></i>
+                        {{ g.translate('Crop Distribution') }}
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <canvas id="cropChart" height="250"></canvas>
+                </div>
+            </div>
+        </div>
+        
+        <div class="col-lg-6 mb-4">
+            <div class="card shadow h-100">
+                <div class="card-header bg-primary text-white">
+                    <h5 class="mb-0">
+                        <i class="fas fa-chart-line me-2"></i>
+                        {{ g.translate('Predictions Trend') }}
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <canvas id="trendChart" height="250"></canvas>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Recent Predictions -->
+    <div class="card shadow mb-4">
+        <div class="card-header bg-secondary text-white">
+            <h5 class="mb-0">
+                <i class="fas fa-history me-2"></i>
+                {{ g.translate('Recent Predictions') }}
+            </h5>
+        </div>
+        <div class="card-body">
+            <div class="table-responsive">
+                <table class="table table-hover">
+                    <thead class="table-light">
+                        <tr>
+                            <th>{{ g.translate('Date') }}</th>
+                            <th>{{ g.translate('Crop') }}</th>
+                            <th>{{ g.translate('Confidence') }}</th>
+                            <th>{{ g.translate('Temperature') }}</th>
+                            <th>{{ g.translate('Rainfall') }}</th>
+                            <th>{{ g.translate('pH') }}</th>
+                            <th>{{ g.translate('User') }}</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td>2025-12-23</td>
+                            <td><span class="badge bg-success">{{ g.translate('Rice') }}</span></td>
+                            <td>
+                                <div class="progress" style="height: 8px;">
+                                    <div class="progress-bar bg-success" style="width: 94%"></div>
+                                </div>
+                                <small>94%</small>
+                            </td>
+                            <td>22.5°C</td>
+                            <td>210mm</td>
+                            <td>6.5</td>
+                            <td><i class="fas fa-user me-1"></i>Ramesh</td>
+                        </tr>
+                        <tr>
+                            <td>2025-12-22</td>
+                            <td><span class="badge bg-warning">{{ g.translate('Wheat') }}</span></td>
+                            <td>
+                                <div class="progress" style="height: 8px;">
+                                    <div class="progress-bar bg-warning" style="width: 89%"></div>
+                                </div>
+                                <small>89%</small>
+                            </td>
+                            <td>20.1°C</td>
+                            <td>180mm</td>
+                            <td>7.0</td>
+                            <td><i class="fas fa-user me-1"></i>Suresh</td>
+                        </tr>
+                        <tr>
+                            <td>2025-12-21</td>
+                            <td><span class="badge bg-primary">{{ g.translate('Maize') }}</span></td>
+                            <td>
+                                <div class="progress" style="height: 8px;">
+                                    <div class="progress-bar bg-primary" style="width: 91%"></div>
+                                </div>
+                                <small>91%</small>
+                            </td>
+                            <td>24.3°C</td>
+                            <td>250mm</td>
+                            <td>7.2</td>
+                            <td><i class="fas fa-user me-1"></i>Priya</td>
+                        </tr>
+                        <tr>
+                            <td>2025-12-20</td>
+                            <td><span class="badge bg-info">{{ g.translate('Cotton') }}</span></td>
+                            <td>
+                                <div class="progress" style="height: 8px;">
+                                    <div class="progress-bar bg-info" style="width: 87%"></div>
+                                </div>
+                                <small>87%</small>
+                            </td>
+                            <td>26.8°C</td>
+                            <td>160mm</td>
+                            <td>7.5</td>
+                            <td><i class="fas fa-user me-1"></i>Kumar</td>
+                        </tr>
+                        <tr>
+                            <td>2025-12-19</td>
+                            <td><span class="badge bg-success">{{ g.translate('Rice') }}</span></td>
+                            <td>
+                                <div class="progress" style="height: 8px;">
+                                    <div class="progress-bar bg-success" style="width: 95%"></div>
+                                </div>
+                                <small>95%</small>
+                            </td>
+                            <td>21.9°C</td>
+                            <td>195mm</td>
+                            <td>6.8</td>
+                            <td><i class="fas fa-user me-1"></i>Anitha</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Quick Actions -->
+    <div class="card shadow">
+        <div class="card-header bg-info text-white">
+            <h5 class="mb-0">
+                <i class="fas fa-bolt me-2"></i>
+                {{ g.translate('Quick Actions') }}
+            </h5>
+        </div>
+        <div class="card-body">
+            <div class="row text-center">
+                <div class="col-md-3 mb-3">
+                    <a href="{{ url_for('predict') }}" class="btn btn-success btn-lg w-100 py-3">
+                        <i class="fas fa-calculator fa-2x mb-2"></i><br>
+                        {{ g.translate('New Prediction') }}
+                    </a>
+                </div>
+                <div class="col-md-3 mb-3">
+                    <button class="btn btn-primary btn-lg w-100 py-3" onclick="generateReport()">
+                        <i class="fas fa-file-pdf fa-2x mb-2"></i><br>
+                        {{ g.translate('Generate Report') }}
+                    </button>
+                </div>
+                <div class="col-md-3 mb-3">
+                    <button class="btn btn-warning btn-lg w-100 py-3" onclick="exportDashboardData()">
+                        <i class="fas fa-download fa-2x mb-2"></i><br>
+                        {{ g.translate('Export Data') }}
+                    </button>
+                </div>
+                <div class="col-md-3 mb-3">
+                    <a href="{{ url_for('about') }}" class="btn btn-secondary btn-lg w-100 py-3">
+                        <i class="fas fa-question-circle fa-2x mb-2"></i><br>
+                        {{ g.translate('Help & Support') }}
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Language Statistics -->
+    <div class="card shadow mt-4">
+        <div class="card-header bg-dark text-white">
+            <h5 class="mb-0">
+                <i class="fas fa-globe me-2"></i>
+                {{ g.translate('Language Usage Statistics') }}
+            </h5>
+        </div>
+        <div class="card-body">
+            <div class="row">
+                <div class="col-md-6">
+                    <h6>{{ g.translate('Top Languages by Users') }}</h6>
+                    <ul class="list-group">
+                        <li class="list-group-item d-flex justify-content-between align-items-center">
+                            <span>
+                                <img src="{{ url_for('static', filename='flags/us.png') }}" 
+                                     alt="English" width="20" class="me-2">
+                                English
+                            </span>
+                            <span class="badge bg-primary rounded-pill">45%</span>
+                        </li>
+                        <li class="list-group-item d-flex justify-content-between align-items-center">
+                            <span>
+                                <img src="{{ url_for('static', filename='flags/in.png') }}" 
+                                     alt="Hindi" width="20" class="me-2">
+                                Hindi
+                            </span>
+                            <span class="badge bg-success rounded-pill">25%</span>
+                        </li>
+                        <li class="list-group-item d-flex justify-content-between align-items-center">
+                            <span>
+                                <img src="{{ url_for('static', filename='flags/in.png') }}" 
+                                     alt="Kannada" width="20" class="me-2">
+                                Kannada
+                            </span>
+                            <span class="badge bg-info rounded-pill">15%</span>
+                        </li>
+                    </ul>
+                </div>
+                <div class="col-md-6">
+                    <h6>{{ g.translate('System Information') }}</h6>
+                    <div class="list-group">
+                        <div class="list-group-item">
+                            <strong>{{ g.translate('Supported Languages') }}:</strong> 
+                            {{ g.languages|length }}
+                        </div>
+                        <div class="list-group-item">
+                            <strong>{{ g.translate('Active Languages') }}:</strong> 
+                            12
+                        </div>
+                        <div class="list-group-item">
+                            <strong>{{ g.translate('Current Language') }}:</strong> 
+                            {{ g.languages[g.current_lang] }}
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script>
+// Crop Distribution Chart
+document.addEventListener('DOMContentLoaded', function() {
+    const cropCtx = document.getElementById('cropChart').getContext('2d');
+    const cropChart = new Chart(cropCtx, {
+        type: 'doughnut',
+        data: {
+            labels: [
+                '{{ g.translate("Rice") }}',
+                '{{ g.translate("Wheat") }}',
+                '{{ g.translate("Maize") }}',
+                '{{ g.translate("Cotton") }}',
+                '{{ g.translate("Sugarcane") }}',
+                '{{ g.translate("Others") }}'
+            ],
+            datasets: [{
+                data: [35, 25, 20, 15, 3, 2],
+                backgroundColor: [
+                    '#28a745',
+                    '#ffc107',
+                    '#007bff',
+                    '#dc3545',
+                    '#6f42c1',
+                    '#6c757d'
+                ],
+                borderWidth: 2,
+                borderColor: '#fff'
+            }]
+        },
+        options: {
+            responsive: true,
+            plugins: {
+                legend: {
+                    position: 'bottom',
+                    labels: {
+                        padding: 20,
+                        usePointStyle: true
+                    }
+                },
+                tooltip: {
+                    callbacks: {
+                        label: function(context) {
+                            return context.label + ': ' + context.parsed + '%';
+                        }
+                    }
+                }
+            },
+            cutout: '60%'
+        }
+    });
+
+    // Trend Chart
+    const trendCtx = document.getElementById('trendChart').getContext('2d');
+    const trendChart = new Chart(trendCtx, {
+        type: 'line',
+        data: {
+            labels: monthly_data.months|tojson ,
+            datasets: [{
+                label: '{{ g.translate("Predictions") }}',
+                data:  monthly_data.predictions|tojson ,
+                borderColor: '#007bff',
+                backgroundColor: 'rgba(0, 123, 255, 0.1)',
+                borderWidth: 3,
+                fill: true,
+                tension: 0.4,
+                pointBackgroundColor: '#007bff',
+                pointBorderColor: '#fff',
+                pointBorderWidth: 2,
+                pointRadius: 5,
+                pointHoverRadius: 7
+            }]
+        },
+        options: {
+            responsive: true,
+            scales: {
+                y: {
+                    beginAtZero: true,
+                    grid: {
+                        drawBorder: false
+                    },
+                    title: {
+                        display: true,
+                        text: '{{ g.translate("Number of Predictions") }}'
+                    }
+                },
+                x: {
+                    grid: {
+                        display: false
+                    }
+                }
+            },
+            plugins: {
+                legend: {
+                    display: false
+                },
+                tooltip: {
+                    mode: 'index',
+                    intersect: false
+                }
+            }
+        }
+    });
+});
+
+// Dashboard functions
+function generateReport() {
+    showToast('{{ g.translate("Report generation feature coming soon") }}', 'info');
+}
+
+function exportDashboardData() {
+    showToast('{{ g.translate("Exporting dashboard data") }}...', 'info');
+    // In a real application, this would export all dashboard data
+    setTimeout(() => {
+        showToast('{{ g.translate("Dashboard data exported successfully") }}', 'success');
+    }, 1500);
+}
+
+// Add custom styles for dashboard
+const dashboardStyles = `
+    .icon-large {
+        font-size: 3rem;
+        opacity: 0.8;
+    }
+    
+    .dashboard .card {
+        transition: transform 0.3s ease;
+    }
+    
+    .dashboard .card:hover {
+        transform: translateY(-5px);
+    }
+    
+    .progress-thin {
+        height: 6px;
+        margin-bottom: 5px;
+    }
+    
+    .table-hover tbody tr:hover {
+        background-color: rgba(40, 167, 69, 0.05);
+    }
+`;
+
+const style = document.createElement('style');
+style.textContent = dashboardStyles;
+document.head.appendChild(style);
+</script>
+{% endblock %}

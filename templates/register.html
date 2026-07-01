@@ -1,0 +1,385 @@
+ {% extends "base.html" %}
+
+{% block title %}{{ g.translate('Register') }} - {{ g.translate('Crop Prediction System') }}{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-8 col-lg-7">
+        <div class="card shadow">
+            <div class="card-header bg-success text-white">
+                <h3 class="text-center mb-0">
+                    <i class="fas fa-user-plus me-2"></i>
+                    {{ g.translate('Create Account') }}
+                </h3>
+            </div>
+            <div class="card-body p-4">
+                <form method="POST" action="{{ url_for('register') }}" class="needs-validation" novalidate>
+                    
+                    <!-- Language Info -->
+                    <div class="alert alert-info mb-4">
+                        <div class="d-flex align-items-center">
+                            <i class="fas fa-language me-2"></i>
+                            <div>
+                                <small>
+                                    {{ g.translate('Registration form in') }}: 
+                                    <strong>{{ g.languages[g.current_lang] }}</strong>
+                                </small>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="row">
+                        <!-- Username -->
+                        <div class="col-md-6 mb-3">
+                            <label for="username" class="form-label">
+                                <i class="fas fa-user me-2"></i>
+                                {{ g.translate('Username') }} *
+                            </label>
+                            <div class="input-group">
+                                <span class="input-group-text">
+                                    <i class="fas fa-user"></i>
+                                </span>
+                                <input type="text" 
+                                       class="form-control" 
+                                       id="username" 
+                                       name="username" 
+                                       placeholder="{{ g.translate('Choose username') }}" 
+                                       required
+                                       minlength="3"
+                                       maxlength="20">
+                                <div class="invalid-feedback">
+                                    {{ g.translate('Username must be 3-20 characters long') }}
+                                </div>
+                            </div>
+                            <div class="form-text">
+                                {{ g.translate('3-20 characters, letters and numbers only') }}
+                            </div>
+                        </div>
+                        
+                        <!-- Email -->
+                        <div class="col-md-6 mb-3">
+                            <label for="email" class="form-label">
+                                <i class="fas fa-envelope me-2"></i>
+                                {{ g.translate('Email Address') }} *
+                            </label>
+                            <div class="input-group">
+                                <span class="input-group-text">
+                                    <i class="fas fa-envelope"></i>
+                                </span>
+                                <input type="email" 
+                                       class="form-control" 
+                                       id="email" 
+                                       name="email" 
+                                       placeholder="{{ g.translate('Enter email') }}" 
+                                       required>
+                                <div class="invalid-feedback">
+                                    {{ g.translate('Please enter a valid email address') }}
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="row">
+                        <!-- Password -->
+                        <div class="col-md-6 mb-3">
+                            <label for="password" class="form-label">
+                                <i class="fas fa-lock me-2"></i>
+                                {{ g.translate('Password') }} *
+                            </label>
+                            <div class="input-group">
+                                <span class="input-group-text">
+                                    <i class="fas fa-lock"></i>
+                                </span>
+                                <input type="password" 
+                                       class="form-control" 
+                                       id="password" 
+                                       name="password" 
+                                       placeholder="{{ g.translate('Create password') }}" 
+                                       required
+                                       minlength="8"
+                                       oninput="checkPasswordStrength(this.value)">
+                                <button class="btn btn-outline-secondary" type="button" onclick="togglePassword('password')">
+                                    <i class="fas fa-eye"></i>
+                                </button>
+                                <div class="invalid-feedback">
+                                    {{ g.translate('Password must be at least 8 characters long') }}
+                                </div>
+                            </div>
+                            <div class="password-strength mt-2">
+                                <div class="progress" style="height: 5px;">
+                                    <div class="progress-bar" id="passwordStrength" style="width: 0%"></div>
+                                </div>
+                                <small id="strengthText" class="text-muted"></small>
+                            </div>
+                        </div>
+                        
+                        <!-- Confirm Password -->
+                        <div class="col-md-6 mb-3">
+                            <label for="confirmPassword" class="form-label">
+                                <i class="fas fa-lock me-2"></i>
+                                {{ g.translate('Confirm Password') }} *
+                            </label>
+                            <div class="input-group">
+                                <span class="input-group-text">
+                                    <i class="fas fa-lock"></i>
+                                </span>
+                                <input type="password" 
+                                       class="form-control" 
+                                       id="confirmPassword" 
+                                       placeholder="{{ g.translate('Confirm password') }}" 
+                                       required
+                                       oninput="checkPasswordMatch()">
+                                <button class="btn btn-outline-secondary" type="button" onclick="togglePassword('confirmPassword')">
+                                    <i class="fas fa-eye"></i>
+                                </button>
+                                <div class="invalid-feedback" id="confirmPasswordFeedback">
+                                    {{ g.translate('Passwords do not match') }}
+                                </div>
+                            </div>
+                            <div class="form-text">
+                                {{ g.translate('Re-enter your password') }}
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="row">
+                        <!-- Full Name -->
+                        <div class="col-md-6 mb-3">
+                            <label for="fullName" class="form-label">
+                                <i class="fas fa-id-card me-2"></i>
+                                {{ g.translate('Full Name') }}
+                            </label>
+                            <div class="input-group">
+                                <span class="input-group-text">
+                                    <i class="fas fa-user"></i>
+                                </span>
+                                <input type="text" 
+                                       class="form-control" 
+                                       id="fullName" 
+                                       name="full_name" 
+                                       placeholder="{{ g.translate('Your full name') }}">
+                            </div>
+                        </div>
+                        
+                        <!-- Phone Number -->
+                        <div class="col-md-6 mb-3">
+                            <label for="phone" class="form-label">
+                                <i class="fas fa-phone me-2"></i>
+                                {{ g.translate('Phone Number') }}
+                            </label>
+                            <div class="input-group">
+                                <span class="input-group-text">
+                                    <i class="fas fa-phone"></i>
+                                </span>
+                                <input type="tel" 
+                                       class="form-control" 
+                                       id="phone" 
+                                       name="phone" 
+                                       placeholder="{{ g.translate('Phone number') }}">
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- User Type -->
+                    <div class="mb-3">
+                        <label for="userType" class="form-label">
+                            <i class="fas fa-user-tag me-2"></i>
+                            {{ g.translate('I am a') }}:
+                        </label>
+                        <select class="form-select" id="userType" name="user_type">
+                            <option value="farmer">{{ g.translate('Farmer') }}</option>
+                            <option value="researcher">{{ g.translate('Researcher') }}</option>
+                            <option value="student">{{ g.translate('Student') }}</option>
+                            <option value="agriculture_officer">{{ g.translate('Agriculture Officer') }}</option>
+                            <option value="other">{{ g.translate('Other') }}</option>
+                        </select>
+                    </div>
+                    
+                    <!-- Preferred Language -->
+                    <div class="mb-3">
+                        <label for="preferredLanguage" class="form-label">
+                            <i class="fas fa-language me-2"></i>
+                            {{ g.translate('Preferred Language') }}
+                        </label>
+                        <select class="form-select" id="preferredLanguage" name="preferred_language">
+                            {% for lang_code, lang_name in g.languages.items() %}
+                            <option value="{{ lang_code }}" {% if lang_code == g.current_lang %}selected{% endif %}>
+                                {{ lang_name }} ({{ lang_code|upper }})
+                            </option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    
+                    <!-- Terms & Conditions -->
+                    <div class="mb-3 form-check">
+                        <input type="checkbox" class="form-check-input" id="terms" required>
+                        <label class="form-check-label" for="terms">
+                            {{ g.translate('I agree to the') }} 
+                            <a href="#" class="text-decoration-none">{{ g.translate('Terms & Conditions') }}</a>
+                            {{ g.translate('and') }} 
+                            <a href="#" class="text-decoration-none">{{ g.translate('Privacy Policy') }}</a>
+                        </label>
+                        <div class="invalid-feedback">
+                            {{ g.translate('You must agree to the terms and conditions') }}
+                        </div>
+                    </div>
+                    
+                    <!-- Submit Button -->
+                    <div class="d-grid gap-2 mb-4">
+                        <button type="submit" class="btn btn-primary btn-lg" onclick="return validateForm()">
+                            <i class="fas fa-user-plus me-2"></i>
+                            {{ g.translate('Create Account') }}
+                        </button>
+                    </div>
+                    
+                </form>
+                
+                <!-- Login Link -->
+                <div class="text-center">
+                    <p>
+                        {{ g.translate('Already have an account?') }}
+                        <a href="{{ url_for('login') }}" class="text-decoration-none fw-bold">
+                            {{ g.translate('Login here') }}
+                        </a>
+                    </p>
+                </div>
+                
+                <!-- Language Quick Links -->
+                <div class="border-top pt-3 mt-3">
+                    <h6 class="text-center mb-3">
+                        <i class="fas fa-globe me-2"></i>
+                        {{ g.translate('Register in your preferred language') }}
+                    </h6>
+                    <div class="d-flex justify-content-center flex-wrap gap-2">
+                        {% for lang_code, lang_name in g.languages.items() %}
+                        <a href="{{ url_for('set_language', lang=lang_code) }}" 
+                           class="btn btn-sm {% if lang_code == g.current_lang %}btn-success{% else %}btn-outline-secondary{% endif %}">
+                            <img src="{{ url_for('static', filename='flags/' ~ config.LANGUAGE_FLAGS.get(lang_code, 'us.png')) }}" 
+                                 alt="{{ lang_code }}" width="16" class="me-1">
+                            {{ lang_code|upper }}
+                        </a>
+                        {% endfor %}
+                    </div>
+                </div>
+                
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+// Toggle password visibility
+function togglePassword(fieldId) {
+    const passwordInput = document.getElementById(fieldId);
+    const toggleButton = passwordInput.parentNode.querySelector('button');
+    const icon = toggleButton.querySelector('i');
+    
+    if (passwordInput.type === 'password') {
+        passwordInput.type = 'text';
+        icon.classList.remove('fa-eye');
+        icon.classList.add('fa-eye-slash');
+    } else {
+        passwordInput.type = 'password';
+        icon.classList.remove('fa-eye-slash');
+        icon.classList.add('fa-eye');
+    }
+}
+
+// Check password strength
+function checkPasswordStrength(password) {
+    let strength = 0;
+    const strengthBar = document.getElementById('passwordStrength');
+    const strengthText = document.getElementById('strengthText');
+    
+    if (password.length >= 8) strength++;
+    if (password.length >= 12) strength++;
+    if (/[a-z]/.test(password)) strength++;
+    if (/[A-Z]/.test(password)) strength++;
+    if (/[0-9]/.test(password)) strength++;
+    if (/[^a-zA-Z0-9]/.test(password)) strength++;
+    
+    // Cap at 5
+    strength = Math.min(strength, 5);
+    const percentage = (strength / 5) * 100;
+    
+    // Update progress bar
+    strengthBar.style.width = percentage + '%';
+    
+    // Set colors and text
+    const strengths = {
+        0: { text: '{{ g.translate("Very Weak") }}', color: '#dc3545' },
+        1: { text: '{{ g.translate("Weak") }}', color: '#dc3545' },
+        2: { text: '{{ g.translate("Fair") }}', color: '#ffc107' },
+        3: { text: '{{ g.translate("Good") }}', color: '#28a745' },
+        4: { text: '{{ g.translate("Strong") }}', color: '#28a745' },
+        5: { text: '{{ g.translate("Very Strong") }}', color: '#28a745' }
+    };
+    
+    strengthBar.style.backgroundColor = strengths[strength].color;
+    strengthText.textContent = '{{ g.translate("Strength") }}: ' + strengths[strength].text;
+    strengthText.style.color = strengths[strength].color;
+}
+
+// Check password match
+function checkPasswordMatch() {
+    const password = document.getElementById('password').value;
+    const confirmPassword = document.getElementById('confirmPassword').value;
+    const feedback = document.getElementById('confirmPasswordFeedback');
+    
+    if (confirmPassword === '') {
+        feedback.textContent = '{{ g.translate("Please confirm your password") }}';
+        return false;
+    }
+    
+    if (password !== confirmPassword) {
+        feedback.textContent = '{{ g.translate("Passwords do not match") }}';
+        return false;
+    }
+    
+    feedback.textContent = '';
+    return true;
+}
+
+// Validate form
+function validateForm() {
+    const password = document.getElementById('password').value;
+    const confirmPassword = document.getElementById('confirmPassword').value;
+    
+    if (password.length < 8) {
+        alert('{{ g.translate("Password must be at least 8 characters long") }}');
+        return false;
+    }
+    
+    if (!checkPasswordMatch()) {
+        return false;
+    }
+    
+    if (!document.getElementById('terms').checked) {
+        alert('{{ g.translate("You must agree to the terms and conditions") }}');
+        return false;
+    }
+    
+    return true;
+}
+
+// Form validation
+(function() {
+    'use strict';
+    var form = document.querySelector('.needs-validation');
+    form.addEventListener('submit', function(event) {
+        if (!form.checkValidity() || !validateForm()) {
+            event.preventDefault();
+            event.stopPropagation();
+        }
+        form.classList.add('was-validated');
+    }, false);
+})();
+
+// Auto-focus username field
+document.addEventListener('DOMContentLoaded', function() {
+    document.getElementById('username').focus();
+});
+</script>
+{% endblock %}

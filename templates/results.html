@@ -1,0 +1,315 @@
+{% extends "base.html" %}
+
+{% block title %}{{ g.translate('Results') }} - {{ g.translate('Crop Prediction System') }}{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-lg-10 mx-auto">
+        
+        {% if prediction %}
+        <!-- Individual Prediction Results -->
+        <div class="card shadow mb-4">
+            <div class="card-header bg-success text-white">
+                <h3 class="mb-0">
+                    <i class="fas fa-chart-bar me-2"></i>
+                    {{ g.translate('Prediction Results') }}
+                </h3>
+            </div>
+            <div class="card-body">
+                
+                <!-- Prediction Result -->
+                <div class="text-center mb-5">
+                    <div class="alert alert-info bg-light border-info">
+                        <h4 class="mb-0">
+                            <i class="fas fa-leaf me-2"></i>
+                            {{ g.translate('Recommended Crop') }}
+                        </h4>
+                    </div>
+                    
+                    <div class="display-4 text-success my-4 fw-bold">
+                        {{ prediction }}
+                    </div>
+                    
+                    <!-- Confidence Meter -->
+                    <div class="confidence-meter mb-4">
+                        <div class="d-flex justify-content-between mb-2">
+                            <span class="text-muted">{{ g.translate('Confidence') }}</span>
+                            <span class="fw-bold">{{ probability }}%</span>
+                        </div>
+                        <div class="progress" style="height: 25px;">
+                            <div class="progress-bar progress-bar-striped progress-bar-animated bg-success" 
+                                 role="progressbar" 
+                                 style="width:  probability ; " 
+                                 aria-valuenow="{{ probability }}" 
+                                 aria-valuemin="0" 
+                                 aria-valuemax="100">
+                                {{ probability }}%
+                            </div>
+                        </div>
+                        <div class="text-muted small mt-2">
+                            <i class="fas fa-info-circle me-1"></i>
+                            {{ g.translate('Higher percentage indicates more accurate prediction') }}
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Input Parameters -->
+                <div class="card mb-4">
+                    <div class="card-header bg-light">
+                        <h5 class="mb-0">
+                            <i class="fas fa-list me-2"></i>
+                            {{ g.translate('Input Parameters') }}
+                        </h5>
+                    </div>
+                    <div class="card-body">
+                        <div class="row">
+                            {% for key, value in features.items() %}
+                            <div class="col-md-4 col-6 mb-3">
+                                <div class="parameter-card p-3 border rounded">
+                                    <div class="parameter-label text-muted small">
+                                        {% if key == 'N' %}{{ g.translate('Nitrogen') }} (N){% endif %}
+                                        {% if key == 'P' %}{{ g.translate('Phosphorus') }} (P){% endif %}
+                                        {% if key == 'K' %}{{ g.translate('Potassium') }} (K){% endif %}
+                                        {% if key == 'temperature' %}{{ g.translate('Temperature') }}{% endif %}
+                                        {% if key == 'humidity' %}{{ g.translate('Humidity') }}{% endif %}
+                                        {% if key == 'ph' %}{{ g.translate('pH Level') }}{% endif %}
+                                        {% if key == 'rainfall' %}{{ g.translate('Rainfall') }}{% endif %}
+                                    </div>
+                                    <div class="parameter-value fw-bold fs-5">
+                                        {{ value }}
+                                        <span class="parameter-unit small">
+                                            {% if key == 'N' or key == 'P' or key == 'K' %}ppm{% endif %}
+                                            {% if key == 'temperature' %}°C{% endif %}
+                                            {% if key == 'humidity' %}%{% endif %}
+                                            {% if key == 'ph' %}pH{% endif %}
+                                            {% if key == 'rainfall' %}mm{% endif %}
+                                        </span>
+                                    </div>
+                                </div>
+                            </div>
+                            {% endfor %}
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Action Buttons -->
+                <div class="text-center mt-4">
+                    <a href="{{ url_for('predict') }}" class="btn btn-primary btn-lg me-3">
+                        <i class="fas fa-redo me-2"></i>
+                        {{ g.translate('Predict Again') }}
+                    </a>
+                    <a href="{{ url_for('dashboard') }}" class="btn btn-success btn-lg">
+                        <i class="fas fa-tachometer-alt me-2"></i>
+                        {{ g.translate('Go to Dashboard') }}
+                    </a>
+                    <button onclick="printPage()" class="btn btn-outline-secondary btn-lg ms-3">
+                        <i class="fas fa-print me-2"></i>
+                        {{ g.translate('Print Results') }}
+                    </button>
+                </div>
+                
+            </div>
+        </div>
+        
+        <!-- Crop Information -->
+        <div class="card shadow">
+            <div class="card-header bg-info text-white">
+                <h4 class="mb-0">
+                    <i class="fas fa-info-circle me-2"></i>
+                    {{ g.translate('About Crop') }}: {{ prediction }}
+                </h4>
+            </div>
+            <div class="card-body">
+                {% if crop_info %}
+                <p class="lead">{{ crop_info }}</p>
+                {% else %}
+                <p>{{ prediction }} {{ g.translate('is a suitable crop for your provided conditions') }}.</p>
+                {% endif %}
+                
+                <!-- Crop Details Table -->
+                <div class="row mt-4">
+                    <div class="col-md-6">
+                        <h5><i class="fas fa-check-circle text-success me-2"></i>{{ g.translate('Optimal Conditions') }}</h5>
+                        <ul class="list-group list-group-flush">
+                            <li class="list-group-item">
+                                <i class="fas fa-temperature-high me-2 text-warning"></i>
+                                <strong>{{ g.translate('Temperature') }}:</strong> 20-30°C
+                            </li>
+                            <li class="list-group-item">
+                                <i class="fas fa-tint me-2 text-primary"></i>
+                                <strong>{{ g.translate('Rainfall') }}:</strong> 150-300mm
+                            </li>
+                            <li class="list-group-item">
+                                <i class="fas fa-flask me-2 text-danger"></i>
+                                <strong>{{ g.translate('Soil pH') }}:</strong> 6.0-7.5
+                            </li>
+                        </ul>
+                    </div>
+                    <div class="col-md-6">
+                        <h5><i class="fas fa-calendar-check me-2 text-primary"></i>{{ g.translate('Growing Season') }}</h5>
+                        <ul class="list-group list-group-flush">
+                            <li class="list-group-item">
+                                <i class="fas fa-seedling me-2 text-success"></i>
+                                <strong>{{ g.translate('Sowing Time') }}:</strong> June-July
+                            </li>
+                            <li class="list-group-item">
+                                <i class="fas fa-sun me-2 text-warning"></i>
+                                <strong>{{ g.translate('Harvest Time') }}:</strong> October-November
+                            </li>
+                            <li class="list-group-item">
+                                <i class="fas fa-clock me-2 text-info"></i>
+                                <strong>{{ g.translate('Duration') }}:</strong> 120-150 days
+                            </li>
+                        </ul>
+                    </div>
+                </div>
+                
+                <!-- Expert Recommendations -->
+                <div class="alert alert-warning mt-4">
+                    <h5><i class="fas fa-lightbulb me-2"></i>{{ g.translate('Expert Recommendations') }}</h5>
+                    <ul class="mb-0">
+                        <li>{{ g.translate('Consult local agriculture department for specific advice') }}</li>
+                        <li>{{ g.translate('Test soil regularly for nutrient levels') }}</li>
+                        <li>{{ g.translate('Consider crop rotation for soil health') }}</li>
+                        <li>{{ g.translate('Use organic fertilizers for sustainable farming') }}</li>
+                    </ul>
+                </div>
+                
+            </div>
+        </div>
+        
+        {% elif batch_results %}
+        <!-- Batch Prediction Results -->
+        <div class="card shadow">
+            <div class="card-header bg-success text-white">
+                <h3 class="mb-0">
+                    <i class="fas fa-file-excel me-2"></i>
+                    {{ g.translate('Batch Prediction Results') }}
+                </h3>
+            </div>
+            <div class="card-body">
+                
+                <!-- Summary -->
+                <div class="alert alert-success">
+                    <h5>
+                        <i class="fas fa-check-circle me-2"></i>
+                        {{ g.translate('Batch Prediction Complete') }}
+                    </h5>
+                    <p class="mb-0">
+                        <strong>{{ g.translate('File') }}:</strong> {{ filename }} | 
+                        <strong>{{ g.translate('Records') }}:</strong> {{ records }}
+                    </p>
+                </div>
+                
+                <!-- Results Table -->
+                <div class="table-responsive mt-4">
+                    {{ batch_results|safe }}
+                </div>
+                
+                <!-- Action Buttons -->
+                <div class="text-center mt-4">
+                    <button onclick="exportToCSV()" class="btn btn-success btn-lg me-3">
+                        <i class="fas fa-download me-2"></i>
+                        {{ g.translate('Export Results') }}
+                    </button>
+                    <a href="{{ url_for('predict') }}" class="btn btn-primary btn-lg">
+                        <i class="fas fa-redo me-2"></i>
+                        {{ g.translate('New Prediction') }}
+                    </a>
+                </div>
+                
+            </div>
+        </div>
+        
+        {% else %}
+        <!-- No Results -->
+        <div class="card shadow">
+            <div class="card-header bg-warning text-dark">
+                <h3 class="mb-0">
+                    <i class="fas fa-exclamation-triangle me-2"></i>
+                    {{ g.translate('No Results Found') }}
+                </h3>
+            </div>
+            <div class="card-body text-center py-5">
+                <div class="display-1 text-muted mb-4">
+                    <i class="fas fa-search"></i>
+                </div>
+                <h4 class="mb-4">{{ g.translate('No prediction results available') }}</h4>
+                <p class="lead mb-4">
+                    {{ g.translate('Please go back and make a prediction first') }}
+                </p>
+                <a href="{{ url_for('predict') }}" class="btn btn-primary btn-lg">
+                    <i class="fas fa-arrow-left me-2"></i>
+                    {{ g.translate('Back to Prediction') }}
+                </a>
+            </div>
+        </div>
+        {% endif %}
+        
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+// Print page
+function printPage() {
+    window.print();
+}
+
+// Export to CSV
+function exportToCSV() {
+    const table = document.querySelector('table');
+    if (!table) {
+        showToast('{{ g.translate("No data to export") }}', 'warning');
+        return;
+    }
+    
+    let csv = [];
+    const rows = table.querySelectorAll('tr');
+    
+    rows.forEach(row => {
+        const rowData = [];
+        const cols = row.querySelectorAll('td, th');
+        
+        cols.forEach(col => {
+            // Remove any HTML tags and get text content
+            const text = col.textContent.trim().replace(/\s+/g, ' ');
+            rowData.push(`"${text}"`);
+        });
+        
+        csv.push(rowData.join(','));
+    });
+    
+    const csvContent = csv.join('\n');
+    const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+    const filename = 'crop_predictions_{{ prediction or "batch" }}.csv';
+    
+    if (navigator.msSaveBlob) {
+        navigator.msSaveBlob(blob, filename);
+    } else {
+        const link = document.createElement('a');
+        link.href = URL.createObjectURL(blob);
+        link.download = filename;
+        link.style.display = 'none';
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
+    }
+    
+    showToast('{{ g.translate("Results exported successfully") }}', 'success');
+}
+
+// Animate progress bar
+document.addEventListener('DOMContentLoaded', function() {
+    const progressBar = document.querySelector('.progress-bar');
+    if (progressBar) {
+        const width = progressBar.style.width;
+        progressBar.style.width = '0%';
+        setTimeout(() => {
+            progressBar.style.width = width;
+        }, 300);
+    }
+});
+</script>
+{% endblock %}

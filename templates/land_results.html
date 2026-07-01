@@ -1,0 +1,209 @@
+{% extends "base.html" %}
+
+{% block title %}Land Analysis Results{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+    <div class="row mb-4">
+        <div class="col-12">
+            <h1 class="mb-3">{{ translate('Land Analysis Results') }}</h1>
+            <div class="alert alert-success">
+                <i class="bi bi-check-circle"></i> {{ translate('Analysis completed successfully') }}
+            </div>
+        </div>
+    </div>
+    
+    <div class="row">
+        <!-- Area Information -->
+        <div class="col-md-4 mb-4">
+            <div class="card h-100">
+                <div class="card-header bg-primary text-white">
+                    <h5 class="mb-0">{{ translate('Land Area') }}</h5>
+                </div>
+                <div class="card-body">
+                    <div class="text-center mb-4">
+                        <i class="bi bi-map display-1 text-primary"></i>
+                    </div>
+                    <ul class="list-group list-group-flush">
+                        <li class="list-group-item d-flex justify-content-between">
+                            <span>{{ translate('Square Meters') }}</span>
+                            <strong>{{ "%.2f"|format(area_sq_m) }}</strong>
+                        </li>
+                        <li class="list-group-item d-flex justify-content-between">
+                            <span>{{ translate('Hectares') }}</span>
+                            <strong>{{ "%.4f"|format(area_hectares) }}</strong>
+                        </li>
+                        <li class="list-group-item d-flex justify-content-between">
+                            <span>{{ translate('Acres') }}</span>
+                            <strong>{{ "%.4f"|format(area_acres) }}</strong>
+                        </li>
+                        <li class="list-group-item d-flex justify-content-between">
+                            <span>{{ translate('Bigha') }}*</span>
+                            <strong>{{ "%.2f"|format(area_sq_m / 2500) }}</strong>
+                        </li>
+                        <li class="list-group-item d-flex justify-content-between">
+                            <span>{{ translate('Gunta') }}*</span>
+                            <strong>{{ "%.0f"|format(area_sq_m / 100) }}</strong>
+                        </li>
+                    </ul>
+                    <div class="mt-3">
+                        <small class="text-muted">* {{ translate('Approximate conversion for Indian units') }}</small>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Soil Health Analysis -->
+        <div class="col-md-4 mb-4">
+            <div class="card h-100">
+                <div class="card-header bg-success text-white">
+                    <h5 class="mb-0">{{ translate('Soil Health Analysis') }}</h5>
+                </div>
+                <div class="card-body">
+                    <div class="text-center mb-4">
+                        <div class="display-1">
+                            {% if soil_analysis.soil_score >= 80 %}
+                            <i class="bi bi-emoji-smile text-success"></i>
+                            {% elif soil_analysis.soil_score >= 60 %}
+                            <i class="bi bi-emoji-neutral text-warning"></i>
+                            {% else %}
+                            <i class="bi bi-emoji-frown text-danger"></i>
+                            {% endif %}
+                        </div>
+                        <h2 class="mt-2">{{ soil_analysis.soil_score }}/100</h2>
+                        <span class="badge bg-{% if soil_analysis.soil_grade == 'Excellent' %}success{% elif soil_analysis.soil_grade == 'Good' %}info{% elif soil_analysis.soil_grade == 'Fair' %}warning{% else %}danger{% endif %} fs-6">
+                            {{ soil_analysis.soil_grade }}
+                        </span>
+                    </div>
+                    
+                    <h6>{{ translate('Suitable Crops') }}</h6>
+                    <div class="mb-3">
+                        {% for crop in soil_analysis.suitable_crops %}
+                        <span class="badge bg-secondary me-1 mb-1">{{ crop }}</span>
+                        {% endfor %}
+                    </div>
+                    
+                    {% if soil_analysis.recommendations %}
+                    <h6>{{ translate('Recommendations') }}</h6>
+                    <ul class="list-group list-group-flush">
+                        {% for rec in soil_analysis.recommendations[:3] %}
+                        <li class="list-group-item">
+                            <i class="bi bi-lightbulb text-warning"></i> {{ rec }}
+                        </li>
+                        {% endfor %}
+                    </ul>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+        
+        <!-- Irrigation Plan -->
+        <div class="col-md-4 mb-4">
+            <div class="card h-100">
+                <div class="card-header bg-info text-white">
+                    <h5 class="mb-0">{{ translate('Irrigation Plan') }}</h5>
+                </div>
+                <div class="card-body">
+                    <div class="text-center mb-4">
+                        <i class="bi bi-droplet display-1 text-info"></i>
+                    </div>
+                    
+                    <ul class="list-group list-group-flush">
+                        <li class="list-group-item d-flex justify-content-between">
+                            <span>{{ translate('Total Water Needed') }}</span>
+                            <strong>{{ "%.2f"|format(irrigation_plan.total_water_needed_m3) }} m³</strong>
+                        </li>
+                        <li class="list-group-item d-flex justify-content-between">
+                            <span>{{ translate('Rainfall Contribution') }}</span>
+                            <strong class="text-success">{{ "%.2f"|format(irrigation_plan.rainfall_contribution_m3) }} m³</strong>
+                        </li>
+                        <li class="list-group-item d-flex justify-content-between">
+                            <span>{{ translate('Irrigation Needed') }}</span>
+                            <strong class="text-primary">{{ "%.2f"|format(irrigation_plan.irrigation_needed_m3) }} m³</strong>
+                        </li>
+                        <li class="list-group-item d-flex justify-content-between">
+                            <span>{{ translate('Daily Irrigation') }}</span>
+                            <strong>{{ "%.0f"|format(irrigation_plan.daily_irrigation_liters) }} L/day</strong>
+                        </li>
+                    </ul>
+                    
+                    <div class="mt-4">
+                        <div class="progress" style="height: 20px;">
+                            {% set rainfall_percent = (irrigation_plan.rainfall_contribution_m3 / irrigation_plan.total_water_needed_m3 * 100) if irrigation_plan.total_water_needed_m3 > 0 else 0 %}
+                            <div class="progress-bar bg-success" style="width:  rainfall_percent ">
+                                {{ "%.0f"|format(rainfall_percent) }}% {{ translate('Rain') }}
+                            </div>
+                            <div class="progress-bar bg-info" style="width: 100 - rainfall_percent ">
+                                {{ "%.0f"|format(100 - rainfall_percent) }}% {{ translate('Irrigation') }}
+                            </div>
+                        </div>
+                        <small class="text-muted">{{ translate('Water source distribution') }}</small>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Detailed Recommendations -->
+    <div class="row mt-4">
+        <div class="col-12">
+            <div class="card">
+                <div class="card-header bg-warning">
+                    <h5 class="mb-0 text-white">{{ translate('Detailed Recommendations') }}</h5>
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-md-6">
+                            <h6><i class="bi bi-droplet text-primary"></i> {{ translate('Water Management') }}</h6>
+                            <ul>
+                                <li>{{ translate('Install drip irrigation for water efficiency') }}</li>
+                                <li>{{ translate('Consider rainwater harvesting') }}</li>
+                                <li>{{ translate('Monitor soil moisture weekly') }}</li>
+                            </ul>
+                        </div>
+                        <div class="col-md-6">
+                            <h6><i class="bi bi-flower2 text-success"></i> {{ translate('Soil Improvement') }}</h6>
+                            <ul>
+                                {% if soil_analysis.soil_score < 80 %}
+                                    {% for rec in soil_analysis.recommendations %}
+                                    <li>{{ rec }}</li>
+                                    {% endfor %}
+                                {% else %}
+                                    <li>{{ translate('Maintain current soil management practices') }}</li>
+                                {% endif %}
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Action Buttons -->
+    <div class="row mt-4">
+        <div class="col-12">
+            <div class="d-flex justify-content-between">
+                <a href="{{ url_for('land_measurement') }}" class="btn btn-outline-primary">
+                    <i class="bi bi-arrow-left"></i> {{ translate('Back to Measurement') }}
+                </a>
+                <div>
+                    <button class="btn btn-outline-success" onclick="window.print()">
+                        <i class="bi bi-printer"></i> {{ translate('Print Report') }}
+                    </button>
+                    <a href="{{ url_for('dashboard') }}" class="btn btn-primary">
+                        <i class="bi bi-speedometer2"></i> {{ translate('Go to Dashboard') }}
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+@media print {
+    .btn, .no-print {
+        display: none !important;
+    }
+}
+</style>
+{% endblock %}

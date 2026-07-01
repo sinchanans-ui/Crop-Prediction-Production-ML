@@ -1,0 +1,257 @@
+{% extends "base.html" %}
+
+{% block title %}Marketplace Listings{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+    <div class="row mb-4">
+        <div class="col-12">
+            <h1 class="mb-3">{{ translate('Marketplace Listings') }}</h1>
+            
+            <!-- Filters -->
+            <div class="card mb-4">
+                <div class="card-body">
+                    <div class="row g-3">
+                        <div class="col-md-4">
+                            <label class="form-label">{{ translate('Category') }}</label>
+                            <select class="form-select" id="categoryFilter">
+                                <option value="all" {% if category == 'all' or not category %}selected{% endif %}>{{ translate('All Categories') }}</option>
+                                <option value="seeds" {% if category == 'seeds' %}selected{% endif %}>{{ translate('Seeds') }}</option>
+                                <option value="fertilizers" {% if category == 'fertilizers' %}selected{% endif %}>{{ translate('Fertilizers') }}</option>
+                                <option value="pesticides" {% if category == 'pesticides' %}selected{% endif %}>{{ translate('Pesticides') }}</option>
+                                <option value="equipment" {% if category == 'equipment' %}selected{% endif %}>{{ translate('Equipment') }}</option>
+                                <option value="crops" {% if category == 'crops' %}selected{% endif %}>{{ translate('Crops') }}</option>
+                            </select>
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label">{{ translate('Location') }}</label>
+                            <input type="text" class="form-control" id="locationFilter" 
+                                   value="{{ location }}" placeholder="{{ translate('Enter location') }}">
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label">{{ translate('Max Price (₹)') }}</label>
+                            <input type="number" class="form-control" id="priceFilter" 
+                                   placeholder="{{ translate('Maximum price') }}">
+                        </div>
+                        <div class="col-md-12">
+                            <button class="btn btn-primary" onclick="applyFilters()">
+                                <i class="bi bi-filter"></i> {{ translate('Apply Filters') }}
+                            </button>
+                            <a href="{{ url_for('marketplace_products') }}" class="btn btn-outline-secondary">
+                                <i class="bi bi-x-circle"></i> {{ translate('Clear Filters') }}
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Results Count -->
+            <div class="alert alert-info">
+                <i class="bi bi-info-circle"></i> 
+                {{ translate('Showing') }} {{ products|length }} {{ translate('products') }}
+                {% if category and category != 'all' %}
+                {{ translate('in') }} {{ category|title }} {{ translate('category') }}
+                {% endif %}
+                {% if location %}
+                {{ translate('near') }} {{ location }}
+                {% endif %}
+            </div>
+            
+            <!-- Products Grid -->
+            {% if products %}
+            <div class="row">
+                {% for product in products %}
+                <div class="col-md-4 col-lg-3 mb-4">
+                    <div class="card h-100 shadow-sm">
+                        <div class="position-relative">
+                            <img src="{{ product.image_url }}" class="card-img-top" 
+                                 alt="{{ product.name }}" style="height: 200px; object-fit: cover;">
+                            {% if product.organic %}
+                            <span class="position-absolute top-0 start-0 badge bg-success m-2">
+                                <i class="bi bi-leaf"></i> {{ translate('Organic') }}
+                            </span>
+                            {% endif %}
+                            {% if product.rental_available %}
+                            <span class="position-absolute top-0 end-0 badge bg-info m-2">
+                                <i class="bi bi-arrow-repeat"></i> {{ translate('Rental') }}
+                            </span>
+                            {% endif %}
+                        </div>
+                        <div class="card-body d-flex flex-column">
+                            <h6 class="card-title">{{ product.name }}</h6>
+                            <p class="card-text">
+                                <strong class="h5">₹{{ product.price_per_kg if product.price_per_kg else product.price }}</strong>
+                                {% if product.price_per_kg %}/kg{% endif %}
+                            </p>
+                            <p class="small text-muted mb-2">
+                                <i class="bi bi-shop"></i> {{ product.seller }}
+                            </p>
+                            <p class="small text-muted mb-2">
+                                <i class="bi bi-geo-alt"></i> {{ product.location }}
+                            </p>
+                            <div class="d-flex justify-content-between align-items-center mb-2">
+                                <div>
+                                    <i class="bi bi-star-fill text-warning"></i> {{ product.rating }}
+                                    <small class="text-muted">({{ product.reviews }})</small>
+                                </div>
+                                <div class="small text-muted">
+                                    <i class="bi bi-truck"></i> {{ product.delivery_days }} {{ translate('days') }}
+                                </div>
+                            </div>
+                            {% if product.min_quantity %}
+                            <div class="small text-muted mb-3">
+                                <i class="bi bi-box"></i> {{ translate('Min. order') }}: {{ product.min_quantity }} kg
+                            </div>
+                            {% endif %}
+                        </div>
+                        <div class="card-footer bg-transparent">
+                            <div class="d-grid gap-2">
+                                <button class="btn btn-primary btn-sm" data-bs-toggle="modal" 
+                                        data-bs-target="#productModal{{ product.id }}">
+                                    <i class="bi bi-eye"></i> {{ translate('View Details') }}
+                                </button>
+                                <button class="btn btn-outline-success btn-sm">
+                                    <i class="bi bi-cart"></i> {{ translate('Add to Cart') }}
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Product Modal -->
+                <div class="modal fade" id="productModal{{ product.id }}" tabindex="-1">
+                    <div class="modal-dialog modal-lg">
+                        <div class="modal-content">
+                            <div class="modal-header">
+                                <h5 class="modal-title">{{ product.name }}</h5>
+                                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                            </div>
+                            <div class="modal-body">
+                                <div class="row">
+                                    <div class="col-md-6">
+                                        <img src="{{ product.image_url }}" class="img-fluid rounded" alt="{{ product.name }}">
+                                    </div>
+                                    <div class="col-md-6">
+                                        <h4 class="text-success">₹{{ product.price_per_kg if product.price_per_kg else product.price }}</h4>
+                                        {% if product.price_per_kg %}<small class="text-muted">per kg</small>{% endif %}
+                                        
+                                        <hr>
+                                        
+                                        <h6>{{ translate('Seller Information') }}</h6>
+                                        <p><i class="bi bi-shop"></i> {{ product.seller }}</p>
+                                        <p><i class="bi bi-geo-alt"></i> {{ product.location }}</p>
+                                        
+                                        <h6 class="mt-4">{{ translate('Product Details') }}</h6>
+                                        <ul class="list-unstyled">
+                                            <li><i class="bi bi-star-fill text-warning"></i> Rating: {{ product.rating }}/5 ({{ product.reviews }} {{ translate('reviews') }})</li>
+                                            <li><i class="bi bi-truck"></i> Delivery: {{ product.delivery_days }} {{ translate('days') }}</li>
+                                            {% if product.min_quantity %}
+                                            <li><i class="bi bi-box"></i> {{ translate('Minimum Quantity') }}: {{ product.min_quantity }} kg</li>
+                                            {% endif %}
+                                            {% if product.organic %}
+                                            <li><i class="bi bi-leaf text-success"></i> {{ translate('Organic Certified') }}</li>
+                                            {% endif %}
+                                        </ul>
+                                        
+                                        <div class="mt-4">
+                                            <label class="form-label">{{ translate('Quantity') }}</label>
+                                            <div class="input-group mb-3">
+                                                <button class="btn btn-outline-secondary" type="button" onclick="decrementQuantity( product.id )">-</button>
+                                                <input type="number" class="form-control text-center" id="quantity{{ product.id }}" value="{% if product.min_quantity %}{{ product.min_quantity }}{% else %}1{% endif %}" min="{% if product.min_quantity %}{{ product.min_quantity }}{% else %}1{% endif %}">
+                                                <button class="btn btn-outline-secondary" type="button" onclick="incrementQuantity( product.id )">+</button>
+                                                {% if product.price_per_kg %}
+                                                <span class="input-group-text">kg</span>
+                                                {% endif %}
+                                            </div>
+                                            
+                                            <div class="d-grid gap-2">
+                                                <button class="btn btn-success btn-lg">
+                                                    <i class="bi bi-cart-check"></i> {{ translate('Buy Now') }}
+                                                </button>
+                                                <button class="btn btn-outline-primary">
+                                                    <i class="bi bi-chat"></i> {{ translate('Contact Seller') }}
+                                                </button>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+            {% else %}
+            <div class="text-center py-5">
+                <i class="bi bi-search display-1 text-muted"></i>
+                <h3 class="mt-3">{{ translate('No products found') }}</h3>
+                <p class="text-muted">{{ translate('Try adjusting your filters or browse all categories') }}</p>
+                <a href="{{ url_for('marketplace_products') }}" class="btn btn-primary">
+                    <i class="bi bi-grid"></i> {{ translate('Browse All Products') }}
+                </a>
+            </div>
+            {% endif %}
+            
+            <!-- Pagination -->
+            {% if products|length >= 8 %}
+            <nav aria-label="Page navigation" class="mt-4">
+                <ul class="pagination justify-content-center">
+                    <li class="page-item disabled">
+                        <a class="page-link" href="#" tabindex="-1">{{ translate('Previous') }}</a>
+                    </li>
+                    <li class="page-item active"><a class="page-link" href="#">1</a></li>
+                    <li class="page-item"><a class="page-link" href="#">2</a></li>
+                    <li class="page-item"><a class="page-link" href="#">3</a></li>
+                    <li class="page-item">
+                        <a class="page-link" href="#">{{ translate('Next') }}</a>
+                    </li>
+                </ul>
+            </nav>
+            {% endif %}
+        </div>
+    </div>
+</div>
+
+<script>
+function applyFilters() {
+    const category = document.getElementById('categoryFilter').value;
+    const location = document.getElementById('locationFilter').value;
+    const maxPrice = document.getElementById('priceFilter').value;
+    
+    let url = '{{ url_for("marketplace_products") }}?';
+    if (category && category !== 'all') {
+        url += 'category=' + category + '&';
+    }
+    if (location) {
+        url += 'location=' + encodeURIComponent(location) + '&';
+    }
+    if (maxPrice) {
+        url += 'max_price=' + maxPrice;
+    }
+    
+    window.location.href = url;
+}
+
+function incrementQuantity(productId) {
+    const input = document.getElementById('quantity' + productId);
+    input.value = parseInt(input.value) + 1;
+}
+
+function decrementQuantity(productId) {
+    const input = document.getElementById('quantity' + productId);
+    const min = parseInt(input.min);
+    if (parseInt(input.value) > min) {
+        input.value = parseInt(input.value) - 1;
+    }
+}
+
+// Initialize filters from URL parameters
+document.addEventListener('DOMContentLoaded', function() {
+    const urlParams = new URLSearchParams(window.location.search);
+    const priceFilter = document.getElementById('priceFilter');
+    if (urlParams.has('max_price')) {
+        priceFilter.value = urlParams.get('max_price');
+    }
+});
+</script>
+{% endblock %}

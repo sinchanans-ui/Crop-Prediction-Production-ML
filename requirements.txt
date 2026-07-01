@@ -1,0 +1,37 @@
+Flask==2.3.3
+pandas==2.0.3
+numpy==1.24.3
+scikit-learn==1.3.0
+joblib==1.3.2
+python-dotenv==1.0.0
+googletrans==4.0.0rc1
+# For enhanced features
+Flask-Mail==0.9.1           # For newsletter
+requests==2.31.0            # For weather API integrationc:\Users\santh\OneDrive\Documents\anotherone\requirements.txt
+Flask==2.3.3
+scikit-learn==1.3.0
+pandas==2.0.3
+numpy==1.24.3
+joblib==1.3.2
+Werkzeug==2.3.7
+Jinja2==3.1.2
+requests==2.31.0  # For marketplace API integration
+geopy==2.4.0      # For geolocation calculations
+folium==0.14.0    # For map integration (optional)
+python-dotenv==1.0.0
+Flask-SQLAlchemy==3.0.5  # If adding database
+Flask-Login==0.6.2       # For enhanced authentication
+Flask==2.3.3
+Flask-Babel==3.1.0
+pandas==2.1.4
+numpy==1.24.3
+scikit-learn==1.3.2
+joblib==1.3.2
+matplotlib==3.8.2
+seaborn==0.13.0
+openpyxl==3.1.2
+xlrd==2.0.1
+python-dotenv==1.0.0
+gunicorn==21.2.0
+Werkzeug==2.3.7
+qrcode[pil]==7.4.2

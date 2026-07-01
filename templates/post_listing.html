@@ -1,0 +1,344 @@
+{% extends "base.html" %}
+
+{% block title %}Sell Product{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+    <div class="row mb-4">
+        <div class="col-12">
+            <h1 class="mb-3">{{ translate('Sell Your Product') }}</h1>
+            <nav aria-label="breadcrumb">
+                <ol class="breadcrumb">
+                    <li class="breadcrumb-item"><a href="{{ url_for('marketplace') }}">{{ translate('Marketplace') }}</a></li>
+                    <li class="breadcrumb-item active">{{ translate('Sell Product') }}</li>
+                </ol>
+            </nav>
+        </div>
+    </div>
+    
+    <div class="row">
+        <div class="col-md-8 mx-auto">
+            <div class="card">
+                <div class="card-header bg-success text-white">
+                    <h5 class="mb-0">{{ translate('Product Listing Form') }}</h5>
+                </div>
+                <div class="card-body">
+                    <form method="POST" action="{{ url_for('post_listing') }}" enctype="multipart/form-data">
+                        <!-- Product Information -->
+                        <h5 class="mb-3 border-bottom pb-2">{{ translate('Product Information') }}</h5>
+                        
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                <label for="name" class="form-label">{{ translate('Product Name') }} *</label>
+                                <input type="text" class="form-control" id="name" name="name" required
+                                       placeholder="{{ translate('e.g., Organic Wheat Seeds') }}">
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <label for="category" class="form-label">{{ translate('Category') }} *</label>
+                                <select class="form-select" id="category" name="category" required>
+                                    <option value="">{{ translate('Select Category') }}</option>
+                                    {% for category in categories %}
+                                    <option value="{{ category }}">{{ category|title }}</option>
+                                    {% endfor %}
+                                </select>
+                            </div>
+                        </div>
+                        
+                        <div class="mb-3">
+                            <label for="description" class="form-label">{{ translate('Description') }} *</label>
+                            <textarea class="form-control" id="description" name="description" rows="4" required
+                                      placeholder="{{ translate('Describe your product in detail...') }}"></textarea>
+                            <small class="text-muted">{{ translate('Include quality, brand, features, etc.') }}</small>
+                        </div>
+                        
+                        <!-- Pricing & Quantity -->
+                        <h5 class="mb-3 mt-4 border-bottom pb-2">{{ translate('Pricing & Quantity') }}</h5>
+                        
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                <label for="price" class="form-label">{{ translate('Price') }} *</label>
+                                <div class="input-group">
+                                    <span class="input-group-text">₹</span>
+                                    <input type="number" class="form-control" id="price" name="price" required
+                                           step="0.01" placeholder="{{ translate('e.g., 120.50') }}">
+                                </div>
+                            </div>
+                            <div class="col-md-3 mb-3">
+                                <label for="quantity" class="form-label">{{ translate('Quantity') }} *</label>
+                                <input type="number" class="form-control" id="quantity" name="quantity" required
+                                       step="0.01" placeholder="{{ translate('e.g., 100') }}">
+                            </div>
+                            <div class="col-md-3 mb-3">
+                                <label for="unit" class="form-label">{{ translate('Unit') }} *</label>
+                                <select class="form-select" id="unit" name="unit" required>
+                                    <option value="kg">kg</option>
+                                    <option value="quintal">{{ translate('Quintal') }}</option>
+                                    <option value="ton">{{ translate('Ton') }}</option>
+                                    <option value="piece">{{ translate('Piece') }}</option>
+                                    <option value="packet">{{ translate('Packet') }}</option>
+                                    <option value="litre">{{ translate('Litre') }}</option>
+                                </select>
+                            </div>
+                        </div>
+                        
+                        <!-- Location & Contact -->
+                        <h5 class="mb-3 mt-4 border-bottom pb-2">{{ translate('Location & Contact') }}</h5>
+                        
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                <label for="location" class="form-label">{{ translate('Location') }} *</label>
+                                <input type="text" class="form-control" id="location" name="location" required
+                                       placeholder="{{ translate('e.g., Punjab, India') }}">
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <label for="contact_info" class="form-label">{{ translate('Contact Information') }} *</label>
+                                <input type="text" class="form-control" id="contact_info" name="contact_info" required
+                                       placeholder="{{ translate('Phone/Email/WhatsApp') }}">
+                            </div>
+                        </div>
+                        
+                        <!-- Product Images -->
+                        <h5 class="mb-3 mt-4 border-bottom pb-2">{{ translate('Product Images') }}</h5>
+                        
+                        <div class="mb-3">
+                            <label for="image_url" class="form-label">{{ translate('Product Image URL') }}</label>
+                            <input type="url" class="form-control" id="image_url" name="image_url"
+                                   placeholder="{{ translate('https://example.com/image.jpg') }}">
+                            <small class="text-muted">{{ translate('Or upload image below') }}</small>
+                        </div>
+                        
+                        <div class="mb-3">
+                            <label for="image_upload" class="form-label">{{ translate('Upload Image') }}</label>
+                            <input type="file" class="form-control" id="image_upload" name="image_upload" accept="image/*">
+                            <small class="text-muted">{{ translate('Maximum file size: 5MB') }}</small>
+                        </div>
+                        
+                        <!-- Product Specifications -->
+                        <h5 class="mb-3 mt-4 border-bottom pb-2">{{ translate('Product Specifications') }}</h5>
+                        
+                        <div class="row">
+                            <div class="col-md-4 mb-3">
+                                <label class="form-label">{{ translate('Product Type') }}</label>
+                                <select class="form-select" name="product_type">
+                                    <option value="">{{ translate('Select Type') }}</option>
+                                    <option value="organic">{{ translate('Organic') }}</option>
+                                    <option value="hybrid">{{ translate('Hybrid') }}</option>
+                                    <option value="natural">{{ translate('Natural') }}</option>
+                                    <option value="processed">{{ translate('Processed') }}</option>
+                                </select>
+                            </div>
+                            <div class="col-md-4 mb-3">
+                                <label class="form-label">{{ translate('Quality Grade') }}</label>
+                                <select class="form-select" name="quality_grade">
+                                    <option value="">{{ translate('Select Grade') }}</option>
+                                    <option value="A">{{ translate('Grade A') }}</option>
+                                    <option value="B">{{ translate('Grade B') }}</option>
+                                    <option value="C">{{ translate('Grade C') }}</option>
+                                    <option value="premium">{{ translate('Premium') }}</option>
+                                </select>
+                            </div>
+                            <div class="col-md-4 mb-3">
+                                <label class="form-label">{{ translate('Expiry Date') }}</label>
+                                <input type="date" class="form-control" name="expiry_date">
+                            </div>
+                        </div>
+                        
+                        <!-- Delivery & Payment -->
+                        <h5 class="mb-3 mt-4 border-bottom pb-2">{{ translate('Delivery & Payment') }}</h5>
+                        
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                <label class="form-label">{{ translate('Delivery Options') }}</label>
+                                <div class="form-check">
+                                    <input class="form-check-input" type="checkbox" name="delivery_options" value="pickup" id="pickup">
+                                    <label class="form-check-label" for="pickup">
+                                        {{ translate('Pickup Available') }}
+                                    </label>
+                                </div>
+                                <div class="form-check">
+                                    <input class="form-check-input" type="checkbox" name="delivery_options" value="delivery" id="delivery">
+                                    <label class="form-check-label" for="delivery">
+                                        {{ translate('Home Delivery') }}
+                                    </label>
+                                </div>
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <label class="form-label">{{ translate('Payment Methods') }}</label>
+                                <div class="form-check">
+                                    <input class="form-check-input" type="checkbox" name="payment_methods" value="cash" id="cash">
+                                    <label class="form-check-label" for="cash">
+                                        {{ translate('Cash on Delivery') }}
+                                    </label>
+                                </div>
+                                <div class="form-check">
+                                    <input class="form-check-input" type="checkbox" name="payment_methods" value="online" id="online">
+                                    <label class="form-check-label" for="online">
+                                        {{ translate('Online Payment') }}
+                                    </label>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <!-- Terms & Conditions -->
+                        <div class="mb-4">
+                            <div class="form-check">
+                                <input class="form-check-input" type="checkbox" id="terms" required>
+                                <label class="form-check-label" for="terms">
+                                    {{ translate('I agree to the') }} 
+                                    <a href="#" data-bs-toggle="modal" data-bs-target="#termsModal">
+                                        {{ translate('Terms and Conditions') }}
+                                    </a>
+                                </label>
+                            </div>
+                        </div>
+                        
+                        <!-- Submit Button -->
+                        <div class="d-grid gap-2">
+                            <button type="submit" class="btn btn-success btn-lg">
+                                <i class="bi bi-check-circle"></i> {{ translate('List Product') }}
+                            </button>
+                            <a href="{{ url_for('marketplace') }}" class="btn btn-outline-secondary">
+                                <i class="bi bi-x-circle"></i> {{ translate('Cancel') }}
+                            </a>
+                        </div>
+                    </form>
+                </div>
+            </div>
+            
+            <!-- Tips Card -->
+            <div class="card mt-4">
+                <div class="card-header bg-info text-white">
+                    <h5 class="mb-0">{{ translate('Listing Tips') }}</h5>
+                </div>
+                <div class="card-body">
+                    <ul class="list-unstyled">
+                        <li class="mb-2">
+                            <i class="bi bi-lightbulb text-warning"></i>
+                            <strong>{{ translate('Clear Photos:') }}</strong> 
+                            {{ translate('Use good quality images with proper lighting') }}
+                        </li>
+                        <li class="mb-2">
+                            <i class="bi bi-lightbulb text-warning"></i>
+                            <strong>{{ translate('Detailed Description:') }}</strong> 
+                            {{ translate('Include all relevant details about the product') }}
+                        </li>
+                        <li class="mb-2">
+                            <i class="bi bi-lightbulb text-warning"></i>
+                            <strong>{{ translate('Competitive Pricing:') }}</strong> 
+                            {{ translate('Check similar products for price reference') }}
+                        </li>
+                        <li class="mb-2">
+                            <i class="bi bi-lightbulb text-warning"></i>
+                            <strong>{{ translate('Quick Response:') }}</strong> 
+                            {{ translate('Respond to buyer inquiries promptly') }}
+                        </li>
+                        <li>
+                            <i class="bi bi-lightbulb text-warning"></i>
+                            <strong>{{ translate('Honest Listing:') }}</strong> 
+                            {{ translate('Accurately describe product condition and quality') }}
+                        </li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Terms & Conditions Modal -->
+<div class="modal fade" id="termsModal" tabindex="-1">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">{{ translate('Terms and Conditions') }}</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <h6>{{ translate('Marketplace Listing Agreement') }}</h6>
+                <p>{{ translate('By listing your product on our marketplace, you agree to:') }}</p>
+                <ol>
+                    <li>{{ translate('Provide accurate and truthful information about your products') }}</li>
+                    <li>{{ translate('Maintain product quality as described in the listing') }}</li>
+                    <li>{{ translate('Honor the price and terms specified in the listing') }}</li>
+                    <li>{{ translate('Respond to buyer inquiries within 24 hours') }}</li>
+                    <li>{{ translate('Resolve disputes amicably with buyers') }}</li>
+                    <li>{{ translate('Comply with all applicable laws and regulations') }}</li>
+                </ol>
+                <p class="text-muted">{{ translate('The platform reserves the right to remove listings that violate these terms.') }}</p>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">{{ translate('Close') }}</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+// Price calculator
+document.getElementById('price').addEventListener('input', function() {
+    const price = parseFloat(this.value) || 0;
+    const quantity = parseFloat(document.getElementById('quantity').value) || 0;
+    const unit = document.getElementById('unit').value;
+    
+    if (price > 0 && quantity > 0) {
+        let total = price * quantity;
+        let unitText = '';
+        
+        switch(unit) {
+            case 'kg':
+                unitText = '{{ translate("Total Value") }}';
+                break;
+            case 'quintal':
+                total = price * quantity * 100; // 1 quintal = 100 kg
+                unitText = '{{ translate("Total Value") }}';
+                break;
+            case 'ton':
+                total = price * quantity * 1000; // 1 ton = 1000 kg
+                unitText = '{{ translate("Total Value") }}';
+                break;
+            default:
+                unitText = '{{ translate("Total Price") }}';
+        }
+        
+        // Show total value
+        const totalDiv = document.getElementById('totalValue');
+        if (!totalDiv) {
+            const div = document.createElement('div');
+            div.id = 'totalValue';
+            div.className = 'alert alert-info mt-2';
+            div.innerHTML = `<strong>${unitText}:</strong> ₹${total.toLocaleString()}`;
+            this.parentNode.parentNode.appendChild(div);
+        } else {
+            totalDiv.innerHTML = `<strong>${unitText}:</strong> ₹${total.toLocaleString()}`;
+        }
+    }
+});
+
+// Form validation
+document.querySelector('form').addEventListener('submit', function(e) {
+    const price = parseFloat(document.getElementById('price').value);
+    const quantity = parseFloat(document.getElementById('quantity').value);
+    
+    if (price <= 0) {
+        e.preventDefault();
+        alert('{{ translate("Please enter a valid price") }}');
+        document.getElementById('price').focus();
+        return false;
+    }
+    
+    if (quantity <= 0) {
+        e.preventDefault();
+        alert('{{ translate("Please enter a valid quantity") }}');
+        document.getElementById('quantity').focus();
+        return false;
+    }
+    
+    if (!document.getElementById('terms').checked) {
+        e.preventDefault();
+        alert('{{ translate("Please accept the terms and conditions") }}');
+        return false;
+    }
+    
+    return true;
+});
+</script>
+{% endblock %}
